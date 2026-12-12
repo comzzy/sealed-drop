@@ -232,3 +232,66 @@ ol.how{padding-left:20px;color:var(--muted)}
   .hero h1{max-width:22ch}
   .limits ul{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 }
+
+/* ===== balanced tablet/desktop layout (mobile below 768px unchanged) ===== */
+@media (min-width:768px){
+  .wrap{max-width:1160px;margin-left:auto;margin-right:auto;padding-left:clamp(28px,4vw,48px);padding-right:clamp(28px,4vw,48px)}
+  .netbanner{text-align:center;padding:12px 24px;font-size:15px}
+  /* equal card grid for every tool view (replaces uneven CSS columns) */
+  .view:not(#home) .wrap.pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch;column-count:auto;padding-top:48px;padding-bottom:56px}
+  .view:not(#home) .wrap.pad>h2.title,.view:not(#home) .wrap.pad>.lede{grid-column:1/-1}
+  .view:not(#home) .wrap.pad>h2.title{margin-bottom:0}
+  .view:not(#home) .wrap.pad>.lede{margin-bottom:8px;max-width:72ch}
+  .view:not(#home) .wrap.pad>.card{margin:0;padding:28px;height:100%;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 1px 3px rgba(13,18,36,.06)}
+  .card h3{font-size:1.25rem;margin-bottom:10px}
+  .card label{font-size:15px}
+  .card input,.card textarea,.card select{min-height:52px;font-size:16px}
+  .card button.act,.card button.sec{min-height:52px;padding:0 22px}
+  /* Claim: one centred, full-width-designed card, not a narrow left column */
+  #claim .wrap.pad>.card{grid-column:1/-1;justify-self:center;width:100%;max-width:780px;padding:36px}
+  /* Home: balanced hero, equal steps, proof fills the container */
+  .hero .wrap{padding-top:72px;padding-bottom:72px}
+  .hero h1{max-width:22ch}
+  .herostory{max-width:68ch}
+  .hero .cta{max-width:560px}
+  .block{padding-top:56px}
+  .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;border-left:0;margin-left:0}
+  .steps li{padding:28px 0 0;border-top:2px solid var(--ink);height:100%}
+  .steps li::before{left:0;top:-16px;width:32px;height:32px;line-height:32px}
+  .steps a{height:100%}
+  .tag.proof{max-width:none}
+  .proof-links,.demo-cta{max-width:none}
+  .proof-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .demo-cta{gap:16px}
+  .demo-cta button{flex:1 1 0;min-height:52px}
+  .limits{padding:36px}
+  .limits ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+  .limits li{margin-bottom:0;max-width:none}
+  .sitefoot{margin-top:56px}
+  .sitefoot .wrap{padding-top:32px;padding-bottom:32px}
+}
+@media (min-width:900px){
+  body{font-size:17px;line-height:1.6;padding-bottom:0}
+  .bar{display:none}
+  .top .wrap{min-height:76px;gap:32px}
+  .mark{font-size:20px;gap:12px}
+  .mark svg{width:38px;height:38px}
+  .top .dnav{display:flex;gap:4px;margin:0 auto}
+  .top .dnav button{min-height:52px;padding:0 20px;font-size:16.5px}
+  .top nav button{min-width:52px;min-height:52px}
+  .top nav svg{width:24px;height:24px}
+  h2.title{font-size:2.5rem}
+  .lede{font-size:1.125rem}
+  .block h2{font-size:2.125rem;margin-bottom:28px}
+  .hero .wrap{display:block;padding-top:84px;padding-bottom:84px}
+  .hero h1{font-size:clamp(2.75rem,4vw,3.5rem);line-height:1.12}
+  .herostory{font-size:1.1875rem}
+}
+@media (min-width:1024px){
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+  .steps b{font-size:1.1875rem}
+  /* five limitation items: 3 + 2, each row filling the width evenly */
+  .limits ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .limits li{grid-column:span 2}
+  .limits li:nth-child(4),.limits li:nth-child(5){grid-column:span 3}
+}
