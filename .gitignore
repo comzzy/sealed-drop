@@ -1,0 +1,4 @@
+.gnokey-dev/
+gnodev.log
+toolchain-install.log
+*.formatted
