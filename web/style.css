@@ -188,3 +188,11 @@ ol.how{padding-left:20px;color:var(--muted)}
 .sitefoot .fnote{border-top:0;padding-top:0}
 .sitefoot .fnote a{color:var(--on-ink)}
 .sitefoot .fnote a{display:inline-flex;align-items:center;min-height:44px}
+.walk a{display:block;color:inherit;text-decoration:none;border-radius:8px;min-height:48px}
+.walk a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.walk em{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-style:normal;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.walk a:hover b{text-decoration:underline}
+.demo-cta{margin-top:var(--s5);padding:var(--s4);background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.demo-cta p{margin:0;flex:1 1 100%}
+#try{scroll-margin-top:64px}
+.demo-cta button{margin:0}

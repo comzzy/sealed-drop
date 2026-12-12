@@ -248,3 +248,24 @@ $('w-award').onclick = async () => {
 
 loadSettings(); route();
 window.addEventListener('hashchange', route);
+
+// ---------- first-visit shortcuts (walkthrough on Home)
+const DEMO_DESK = 'lagos-labour';
+const DEMO_HASH = '19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722'; // drop #1 receipt on Onyx
+$('to-try').onclick = (e) => { e.preventDefault(); $('try').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+$('demo-send').onclick = async () => {
+  go('source');
+  $('s-desk').value = DEMO_DESK;
+  if (!$('s-text').value) $('s-text').value = 'Demo message: payroll shows four months of unpaid wages.';
+  await fetchKey();
+  if ($('s-pub').value) $('s-fetch-out').innerHTML = '<span class="ok">Demo desk lagos-labour loaded from chain. Press Lock (encrypt) to see your message sealed for it.</span>';
+};
+$('demo-verify').onclick = async () => {
+  go('verify');
+  $('v-expect').value = DEMO_HASH;
+  try {
+    const r = await fetch('/demo/demo-drop.sdrop'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const h = await sha256hex(new Uint8Array(await r.arrayBuffer()));
+    out('v-out', `Checked demo-drop.sdrop against the receipt of drop #1.\n${h}\n${h === DEMO_HASH ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === DEMO_HASH ? 'ok' : 'bad');
+  } catch (e) { out('v-out', 'Could not load the demo file (' + esc(e.message) + ').', 'bad'); }
+};

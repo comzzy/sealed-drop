@@ -28,7 +28,7 @@
 <section id="home" class="view on">
   <div class="hero"><div class="wrap">
     <h1>Anonymous whistleblower drops with <span class="nb">on-chain</span> bounties</h1>
-    <a class="herolink" href="#send" data-go="send">Send a drop <span aria-hidden="true">→</span></a>
+    <a class="herolink" href="#try" id="to-try">Try it in 4 steps <span aria-hidden="true">→</span></a>
     <article class="tag" aria-label="Example receipt from the live Onyx realm">
       <h3>Receipt: drop #1<br>desk lagos-labour</h3>
       <div class="row"><span class="k">file</span><span class="v">payroll-jan-apr <span class="redact" role="img" aria-label="contents encrypted"></span></span></div>
@@ -41,14 +41,19 @@
   </div></div>
 
   <div class="wrap">
-    <div class="block">
-      <h2>How a drop works</h2>
-      <ol class="steps">
-        <li><b>Encrypt</b><span>Pick the journalist's desk and your file. It is locked in your browser. Only that desk's key can open it.</span></li>
-        <li><b>File the receipt</b><span>Upload the locked file anywhere public. Post its hash on Gno.land from a throwaway account.</span></li>
-        <li><b>Journalist rules</b><span>The desk decrypts on their phone, checks the hash, then marks the drop verified or rejected, in public.</span></li>
-        <li><b>Get paid</b><span>If a desk offers a bounty, you collect it from a separate payout account by revealing a secret only you hold.</span></li>
+    <div class="block" id="try">
+      <h2>Try it in 4 steps</h2>
+      <ol class="steps walk">
+        <li><a href="#desk" data-go="desk"><b>Journalist opens a desk</b><span>On Desk, make a key and register a handle so sources can lock files for you.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
+        <li><a href="#send" data-go="send"><b>Source sends a sealed drop</b><span>On Send, lock a file for that desk in your browser and post its receipt on-chain.</span><em>Open Send <span aria-hidden="true">→</span></em></a></li>
+        <li><a href="#desk" data-go="desk"><b>Journalist verifies</b><span>On Desk, unlock the file, check it matches the receipt, then mark it verified and award the bounty.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
+        <li><a href="#claim" data-go="claim"><b>Source claims the reward</b><span>On Claim, enter your secret from your payout account and the bounty is paid to it.</span><em>Open Claim <span aria-hidden="true">→</span></em></a></li>
       </ol>
+      <div class="demo-cta">
+        <p><b>Just looking?</b> Use the demo desk <code>lagos-labour</code>. Lock a message for it on Send, or check its real filed file on Verify. No wallet needed.</p>
+        <button class="act" id="demo-send" type="button">Use the demo desk</button>
+        <button class="sec" id="demo-verify" type="button">Verify the demo file</button>
+      </div>
     </div>
 
     <div class="block">
@@ -76,34 +81,34 @@
 <!-- SOURCE -->
 <section id="source" class="view"><div class="wrap pad">
   <h2 class="title">Send a drop</h2>
-  <p class="lede">Four steps. Your file is encrypted here; only the desk can read it.</p>
+  <p class="lede">You are the source. Lock a file so only one journalist can read it, then post a public receipt for it.</p>
   <div class="card">
     <h3>1. Pick the desk</h3>
     <label for="s-desk">Desk handle</label><input id="s-desk" placeholder="lagos-labour" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button class="sec" id="s-fetch" type="button">Fetch key from chain</button>
-    <label for="s-pub">Desk public key (base64)</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off" spellcheck="false">
+    <button class="sec" id="s-fetch" type="button">Look up this desk</button>
+    <label for="s-pub">Desk lock key (filled in when you look up the desk)</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off" spellcheck="false">
     <div id="s-fetch-out" class="mute" role="status"></div>
   </div>
   <div class="card">
-    <h3>2. Encrypt</h3>
+    <h3>2. Lock your file</h3>
     <label for="s-file">File</label><input type="file" id="s-file">
     <label for="s-text">Or type a message</label><textarea id="s-text" placeholder="Only the desk can read this."></textarea>
-    <button class="act" id="s-enc" type="button">Encrypt</button>
+    <button class="act" id="s-enc" type="button">Lock (encrypt)</button>
     <div id="s-enc-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>3. Secret and payout address</h3>
-    <p class="mute">Use a payout address that is <b>not</b> the account you submit from. Only that address can ever collect a reward or prove you sent this.</p>
+    <h3>3. Make your claim secret</h3>
+    <p class="mute">Use a payout address that is <b>not</b> the account you submit from. Only that address can ever collect a reward or prove you sent this. The chain stores only a fingerprint of your secret plus this address (called a commitment), so neither is revealed until you claim.</p>
     <label for="s-payout">Payout address (g1...)</label><input id="s-payout" placeholder="g1..." autocomplete="off" spellcheck="false">
-    <button class="act" id="s-commit" type="button">Generate secret + commitment</button>
+    <button class="act" id="s-commit" type="button">Make my secret</button>
     <div id="s-commit-out" role="status"></div>
   </div>
   <div class="card">
     <h3>4. Upload the encrypted file, then file the drop</h3>
-    <p class="mute">Upload the downloaded <code>.sdrop</code> file anywhere public (IPFS pinning service, Arweave, any https host). It is unreadable without the desk key.</p>
+    <p class="mute">Upload the locked <code>.sdrop</code> file you downloaded to any public host (IPFS, Arweave, any https link). Nobody can read it without the desk key. Filing needs the Adena wallet.</p>
     <label for="s-link">Link to the encrypted file</label><input id="s-link" placeholder="ipfs://... or https://..." autocomplete="off" spellcheck="false">
     <label for="s-title">Public title (no secrets here)</label><input id="s-title" maxlength="120" placeholder="Payroll records, Jan to Apr">
-    <label for="s-bounty">Bounty id (0 if none)</label><input id="s-bounty" value="0" inputmode="numeric">
+    <label for="s-bounty">Bounty number from the desk page (0 if none)</label><input id="s-bounty" value="0" inputmode="numeric">
     <button class="act" id="s-submit-adena" type="button">Sign with Adena</button>
     <button class="sec" id="s-submit-web" type="button">Open in gnoweb</button>
     <div id="s-submit-out" role="status"></div>
@@ -113,7 +118,7 @@
 <!-- DESK -->
 <section id="desk" class="view"><div class="wrap pad">
   <h2 class="title">Journalist desk</h2>
-  <p class="lede">Make a key, register your desk, then decrypt what sources send you.</p>
+  <p class="lede">You are the journalist. Open a desk, unlock what sources send you, and rule on it in public.</p>
   <div class="card">
     <h3>Create a desk key</h3>
     <p class="mute">The private key never leaves this phone unless you export it. Lose it and you cannot read drops sent to you.</p>
@@ -130,10 +135,10 @@
     <div id="d-reg-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Decrypt a drop</h3>
+    <h3>Unlock a drop</h3>
     <label for="d-file">Encrypted .sdrop file</label><input type="file" id="d-file">
-    <label for="d-sk">Desk secret key (base64)</label><input id="d-sk" type="password" autocomplete="off">
-    <button class="act" id="d-dec" type="button">Decrypt</button>
+    <label for="d-sk">Desk private key (from Create a desk key)</label><input id="d-sk" type="password" autocomplete="off">
+    <button class="act" id="d-dec" type="button">Unlock (decrypt)</button>
     <div id="d-dec-out" role="status"></div>
   </div>
   <div class="card">
@@ -149,7 +154,7 @@
   <div class="card">
     <h3>Review a drop</h3>
     <p class="mute">After decrypting and checking the hash, record your ruling. The note is public.</p>
-    <label for="r-drop">Drop id</label><input id="r-drop" inputmode="numeric">
+    <label for="r-drop">Drop number</label><input id="r-drop" inputmode="numeric">
     <label for="r-note">Public note</label><input id="r-note" maxlength="280" placeholder="Authentic, story in progress">
     <button class="act" id="r-verify" type="button">Mark verified</button>
     <button class="sec" id="r-reject" type="button">Reject</button>
@@ -158,8 +163,8 @@
   <div class="card">
     <h3>Award a bounty</h3>
     <p class="mute">The drop must be filed against the bounty and already verified. The source then claims it with their secret.</p>
-    <label for="w-bounty">Bounty id</label><input id="w-bounty" inputmode="numeric">
-    <label for="w-drop">Winning drop id</label><input id="w-drop" inputmode="numeric">
+    <label for="w-bounty">Bounty number</label><input id="w-bounty" inputmode="numeric">
+    <label for="w-drop">Winning drop number</label><input id="w-drop" inputmode="numeric">
     <button class="act" id="w-award" type="button">Award with Adena</button>
     <div id="w-out" role="status"></div>
   </div>
@@ -168,19 +173,20 @@
 <!-- VERIFY -->
 <section id="verify" class="view"><div class="wrap pad">
   <h2 class="title">Verify</h2>
-  <p class="lede">Hash a file and compare it with a receipt. Matching proves the file is unchanged since it was filed.</p>
+  <p class="lede">Anyone can check that a file is exactly the one that was filed. No wallet needed.</p>
   <div class="card">
     <h3>Check a file against a receipt</h3>
     <label for="v-file">File (the encrypted .sdrop)</label><input type="file" id="v-file">
-    <label for="v-expect">Expected sha256 (from the drop page, optional)</label><input id="v-expect" autocomplete="off" spellcheck="false">
-    <button class="act" id="v-go" type="button">Hash it</button>
+    <label for="v-expect">Fingerprint from the receipt (sha256 on the drop page)</label><input id="v-expect" autocomplete="off" spellcheck="false">
+    <button class="act" id="v-go" type="button">Check file</button>
     <div id="v-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Check a commitment</h3>
+    <h3>Check a secret against a drop</h3>
+    <p class="mute">Shows the fingerprint (commitment) of a secret and payout address. If it equals the commitment on the drop page, that pair belongs to the drop.</p>
     <label for="c-secret">Secret</label><input id="c-secret" autocomplete="off" spellcheck="false">
     <label for="c-payout">Payout address</label><input id="c-payout" autocomplete="off" spellcheck="false">
-    <button class="act" id="c-go" type="button">Compute</button>
+    <button class="act" id="c-go" type="button">Show fingerprint</button>
     <div id="c-out" role="status"></div>
   </div>
 </div></section>
@@ -188,14 +194,14 @@
 <!-- CLAIM -->
 <section id="claim" class="view"><div class="wrap pad">
   <h2 class="title">Claim</h2>
-  <p class="lede">Collect a bounty or prove you were the source. Switch Adena to your payout account first.</p>
+  <p class="lede">You are the source. Collect a bounty, or prove you sent a drop, using the secret only you hold. Switch Adena to your payout account first.</p>
   <div class="card">
     <h3>Reveal your secret</h3>
     <p class="warn">Revealing the secret is final.</p>
     <label for="k-secret">Secret</label><input id="k-secret" type="password" autocomplete="off">
-    <label for="k-bounty">Bounty id (to collect)</label><input id="k-bounty" inputmode="numeric">
+    <label for="k-bounty">Bounty number (to collect)</label><input id="k-bounty" inputmode="numeric">
     <button class="act" id="k-claim" type="button">Claim reward</button>
-    <label for="k-drop">Drop id (to prove authorship, no bounty)</label><input id="k-drop" inputmode="numeric">
+    <label for="k-drop">Drop number (to prove you sent it, no bounty)</label><input id="k-drop" inputmode="numeric">
     <button class="sec" id="k-prove" type="button">Prove source</button>
     <div id="k-out" role="status"></div>
   </div>
