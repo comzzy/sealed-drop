@@ -31,7 +31,8 @@ const DEFAULT_REALM = NETS['onyx-1'].defaultRealm;
 const cfg = {
   get chain() {
     const saved = localStorage.getItem('sd.chain');
-    return NETS[saved] ? saved : 'onyx-1';
+    // Only networks with a live, verified realm can be selected (see NETS[...].deployed).
+    return NETS[saved] && NETS[saved].deployed ? saved : 'onyx-1';
   },
   get realm() {
     const saved = localStorage.getItem('sd.realm.' + cfg.chain);
@@ -61,17 +62,25 @@ function updateNetUI() {
   const note = $('g-net-note');
   if (note) note.textContent = netNote();
   const sel = $('g-chain');
-  if (sel) sel.value = cfg.chain;
+  if (sel) {
+    // A network whose realm is not deployed is listed as coming soon and cannot be chosen.
+    for (const o of sel.options) {
+      const n = NETS[o.value];
+      if (n && !n.deployed) { o.disabled = true; o.textContent = n.label + ' — coming soon'; }
+    }
+    sel.value = cfg.chain;
+  }
   const realmInput = $('g-realm');
   if (realmInput) realmInput.value = cfg.realm;
 }
 function loadSettings() {
   const q = new URLSearchParams(location.search);
-  if (q.get('chain') && NETS[q.get('chain')]) localStorage.setItem('sd.chain', q.get('chain'));
+  if (q.get('chain') && NETS[q.get('chain')] && NETS[q.get('chain')].deployed) localStorage.setItem('sd.chain', q.get('chain'));
   if (q.get('realm')) localStorage.setItem('sd.realm.' + cfg.chain, q.get('realm'));
   updateNetUI();
 }
 $('g-chain').onchange = () => {
+  if (!(NETS[$('g-chain').value] || {}).deployed) { updateNetUI(); return; }
   localStorage.setItem('sd.chain', $('g-chain').value);
   updateNetUI();
   $('g-out').textContent = netNote();
@@ -132,6 +141,13 @@ async function qeval(expr) {
   const resp = j.result && j.result.response;
   if (!resp || resp.ResponseBase.Error) throw new Error((resp && resp.ResponseBase.Log) || 'query failed');
   return atob(resp.ResponseBase.Data);
+}
+async function qrender(realm, path) {
+  const body = { jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path: 'vm/qrender', data: btoa(realm + ':' + path) } };
+  const r = await fetch(NETS[cfg.chain].rpc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const resp = ((await r.json()).result || {}).response;
+  if (!resp || resp.ResponseBase.Error || !resp.ResponseBase.Data) throw new Error('render failed');
+  return dec.decode(Uint8Array.from(atob(resp.ResponseBase.Data), c => c.charCodeAt(0)));
 }
 async function fetchKey() {
   const h = $('s-desk').value.trim();
@@ -354,6 +370,14 @@ $('w-award').onclick = async () => {
 };
 
 loadSettings(); route();
+(async () => {
+  const el = document.querySelector('#home .stats'); if (!el || cfg.chain !== 'onyx-1') return;
+  try {
+    const md = await qrender(cfg.realm, '');
+    const m = md.match(/\*\*(\d+)\*\* desks \| \*\*(\d+)\*\* drops \| \*\*(\d+)\*\* bounties \|.*?\*\*([\d.]+) GNOT\*\* paid to sources/);
+    if (m) el.innerHTML = `Onyx testnet &middot; ${m[1]} desks &middot; ${m[2]} drops &middot; ${m[3]} bounties &middot; ${m[4]} GNOT paid to sources`;
+  } catch (e) { console.warn('stats', e); }
+})();
 window.addEventListener('hashchange', route);
 
 // ---------- first-visit shortcuts (walkthrough on Home)

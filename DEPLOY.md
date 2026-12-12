@@ -92,8 +92,9 @@ Deploy order — package first, realm second:
 4. Seed mainnet deliberately: one canonical demo desk, one demo drop, and the
    bounty flow exercised end to end, clearly labelled demo/mock where it is
    mock. Do not recreate QA desks on mainnet.
-5. In site Settings, select Gno.land mainnet (`gnoland-1`) and enter the
-   mainnet realm path. Verify desk lookup and a read-only receipt check before
+5. In `web/app.js`, set `deployed: true` for `gnoland-1` (it is listed as
+   "coming soon" and cannot be selected until then), redeploy the site, then in
+   Settings select Gno.land mainnet (`gnoland-1`) and enter the mainnet realm path. Verify desk lookup and a read-only receipt check before
    switching any default. Keep Onyx testnet selectable for transparency.
 6. Ezinne edits the DoraHacks Details top with the Mainnet link and Mainnet
    deployer lines, and saves before 18 Dec 2026, 01:00 UTC.
@@ -119,7 +120,6 @@ unreviewed build.
   address.
 - Do not point the site at a mainnet realm that does not exist yet. Until
   mainnet deployment is live and verified, the site defaults to Onyx testnet
-  and the mainnet selector warns that the realm path must be entered after
-  deployment.
+  and the mainnet option is shown as "coming soon" and cannot be selected.
 - Do not edit the DoraHacks submission from an AI agent. Ezinne submits and
   edits DoraHacks herself.
