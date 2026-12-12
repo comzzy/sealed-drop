@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D1224">
-<title>Sealed Drop: anonymous whistleblower drops with on-chain bounties</title>
-<meta name="description" content="Encrypt evidence on your phone, file a tamper-proof receipt on Gno.land, and let journalists verify it and pay bounties.">
+<title>Sealed Drop — Encrypted whistleblower submissions with on-chain bounties</title>
+<meta name="description" content="Sealed Drop is an encrypted submission system for whistleblowers and journalists on Gno.land, with public on-chain receipts, public rulings, and escrowed bounties.">
 <link rel="preload" href="/fonts/Archivo-0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20256%20256%22%3E%3Crect%20width=%22256%22%20height=%22256%22%20rx=%2248%22%20fill=%22%230D1224%22/%3E%3Cg%20transform=%22translate%28128%20128%29%20scale%28.86%29%20translate%28-128%20-128%29%22%3E%3Ccircle%20cx=%22128%22%20cy=%22128%22%20r=%2298.0%22%20fill=%22none%22%20stroke=%22%23E7EBF3%22%20stroke-width=%2216%22/%3E%3Crect%20x=%2269.1%22%20y=%2267.0%22%20width=%22116.9%22%20height=%2226%22%20fill=%22%23E7EBF3%22/%3E%3Crect%20x=%2248%22%20y=%22111.0%22%20width=%22162%22%20height=%2234%22%20fill=%22%23E2483D%22/%3E%3Crect%20x=%2269.1%22%20y=%22163.0%22%20width=%22106.9%22%20height=%2226%22%20fill=%22%23E7EBF3%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
@@ -23,94 +23,99 @@
 </div></header>
 
 <main id="main">
+<div id="net-banner" class="netbanner" role="status"></div>
 
 <!-- HOME -->
 <section id="home" class="view on">
   <div class="hero"><div class="wrap">
-    <h1>Anonymous whistleblower drops with <span class="nb">on-chain</span> bounties</h1>
-    <a class="herolink" href="#try" id="to-try">Try it in 4 steps <span aria-hidden="true">→</span></a>
-    <article class="tag" aria-label="Example receipt from the live Onyx realm">
-      <h3>Receipt: drop #1<br>desk lagos-labour</h3>
-      <div class="row"><span class="k">file</span><span class="v">payroll-jan-apr <span class="redact" role="img" aria-label="contents encrypted"></span></span></div>
-      <div class="row"><span class="k">sha256</span><span class="v">19e9ef0b…1fa5a722</span></div>
-      <div class="row"><span class="k">filed at block</span><span class="v">1,797,103</span></div>
-      <div class="row"><span class="k">desk ruling</span><span class="v">verified</span></div>
-      <div class="row"><span class="k">submitted by</span><span class="v"><span class="redact w3" role="img" aria-label="a throwaway account"></span></span></div>
-      <span class="stamp" aria-hidden="true">VERIFIED</span>
-    </article>
+    <h1>Encrypted whistleblower submissions, verified in public.</h1>
+    <p class="herostory">Sealed Drop is an encrypted drop box for whistleblowers and journalists. Sources submit encrypted evidence with a public on-chain receipt. Journalists verify or reject each drop in public. Bounties are escrowed on-chain and claimed from a separate payout account.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://youtu.be/IZNzVF0rKts" rel="noopener">Watch demonstration</a>
+      <a class="btn ghost" href="#try" id="to-try">How it works</a>
+    </div>
   </div></div>
 
   <div class="wrap">
     <div class="block" id="try">
-      <h2>Try it in 4 steps</h2>
+      <h2>How it works</h2>
       <ol class="steps walk">
-        <li><a href="#desk" data-go="desk"><b>Journalist opens a desk</b><span>On Desk, make a key and register a handle so sources can lock files for you.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#send" data-go="send"><b>Source sends a sealed drop</b><span>On Send, lock a file for that desk in your browser and post its receipt on-chain.</span><em>Open Send <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#desk" data-go="desk"><b>Journalist verifies</b><span>On Desk, unlock the file, check it matches the receipt, then mark it verified and award the bounty.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#claim" data-go="claim"><b>Source claims the reward</b><span>On Claim, enter your secret from your payout account and the bounty is paid to it.</span><em>Open Claim <span aria-hidden="true">→</span></em></a></li>
+        <li><a href="#desk" data-go="desk"><b>1. Journalist registers a desk</b><span>The desk publishes an encryption key on-chain. The private key remains on the journalist&rsquo;s device.</span></a></li>
+        <li><a href="#send" data-go="send"><b>2. Source submits an encrypted drop</b><span>The file is encrypted in the browser. Its hash, link, and claim commitment are recorded on-chain as a receipt.</span></a></li>
+        <li><a href="#desk" data-go="desk"><b>3. Journalist records a ruling</b><span>The desk decrypts the file, checks it against the receipt, and records verified or rejected in public.</span></a></li>
+        <li><a href="#claim" data-go="claim"><b>4. Source claims the bounty</b><span>The source reveals the claim secret from the committed payout account. The realm releases the escrowed bounty.</span></a></li>
       </ol>
+    </div>
+
+    <div class="block">
+      <h2>Live deployment</h2>
+      <p class="stats">Onyx testnet &middot; 4 desks &middot; 4 drops &middot; 4 bounties &middot; 6 GNOT paid to sources</p>
+      <p class="mute">The realm, drops, rulings, and bounty payments are public on Gno.land. The example below is a verifiable testnet receipt.</p>
+      <article class="tag proof" aria-label="Example receipt from the Onyx testnet deployment">
+        <h3>Example receipt — Onyx testnet</h3>
+        <div class="row"><span class="k">Drop</span><span class="v">#1 · Desk: lagos-labour</span></div>
+        <div class="row"><span class="k">SHA-256</span><span class="v">19e9ef0b…1fa5a722</span></div>
+        <div class="row"><span class="k">Ruling</span><span class="v">Verified</span></div>
+        <span class="stamp" aria-hidden="true">VERIFIED</span>
+      </article>
+      <div class="links proof-links">
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>View realm on Onyx testnet</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/4" rel="noopener"><span>View drop #4 receipt</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+      </div>
       <div class="demo-cta">
-        <p><b>Just looking?</b> Use the demo desk <code>lagos-labour</code>. Lock a message for it on Send, or check its real filed file on Verify. No wallet needed.</p>
-        <button class="act" id="demo-send" type="button">Use the demo desk</button>
-        <button class="sec" id="demo-verify" type="button">Verify the demo file</button>
+        <button class="act" id="demo-send" type="button">Load example desk</button>
+        <button class="sec" id="demo-verify" type="button">Verify example file</button>
       </div>
     </div>
 
     <div class="block">
       <section class="limits" aria-labelledby="lim">
-        <h2 id="lim">What this does not do</h2>
+        <h2 id="lim">Limitations</h2>
         <ul>
-          <li><b>The account that files the drop is public.</b> Anyone can see it on-chain. Use a fresh account that was never funded from an exchange or wallet in your name.</li>
-          <li><b>There is no zero-knowledge proof here.</b> This is pseudonymous, not untraceable. Your IP and device are not hidden by the chain.</li>
-          <li><b>A receipt does not prove the leak is true.</b> It proves this exact file existed, unchanged, at this block. The journalist still has to open the file to confirm it is authentic.</li>
+          <li><b>The submitting account is public.</b> Sources should use a fresh account that is not linked to their identity.</li>
+          <li><b>The system is pseudonymous, not untraceable.</b> It does not provide zero-knowledge anonymity and does not hide network or device information.</li>
+          <li><b>A receipt proves that a file is unchanged since submission.</b> It does not prove that the contents are true. The journalist must assess authenticity.</li>
+          <li><b>The encrypted file is hosted outside the chain.</b> The host can remove it. The on-chain hash remains as evidence of the file that was submitted.</li>
+          <li><b>Keys and secrets cannot be recovered.</b> Loss of the desk private key prevents decryption. Loss of the claim secret prevents a bounty claim.</li>
         </ul>
       </section>
-    </div>
-
-    <div class="block">
-      <h2>See it live</h2>
-      <div class="links">
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>Live realm on Onyx testnet<small>onyx.testnets.gno.land/r/g1tgfx…/sealeddrop</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener"><span>Demo drop #1 and its receipt<small>mock data, verified by desk lagos-labour</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how" rel="noopener"><span>Full privacy limits<small>written in the realm itself</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-      </div>
     </div>
   </div>
 </section>
 
 <!-- SOURCE -->
 <section id="source" class="view"><div class="wrap pad">
-  <h2 class="title">Send a drop</h2>
-  <p class="lede">You are the source. Lock a file so only one journalist can read it, then post a public receipt for it.</p>
+  <h2 class="title">Submit an encrypted drop</h2>
+  <p class="lede">For sources. Encrypt a file for a registered journalist desk, upload the encrypted file, and record its receipt on-chain.</p>
   <div class="card">
-    <h3>1. Pick the desk</h3>
-    <label for="s-desk">Desk handle</label><input id="s-desk" placeholder="lagos-labour" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button class="sec" id="s-fetch" type="button">Look up this desk</button>
-    <label for="s-pub">Desk lock key (filled in when you look up the desk)</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off" spellcheck="false">
+    <h3>1. Select a journalist desk</h3>
+    <label for="s-desk">Desk handle</label><input id="s-desk" placeholder="desk-handle" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button class="sec" id="s-fetch" type="button">Retrieve desk public key</button>
+    <label for="s-pub">Desk public key</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off" spellcheck="false">
     <div id="s-fetch-out" class="mute" role="status"></div>
   </div>
   <div class="card">
-    <h3>2. Lock your file</h3>
-    <label for="s-file">File</label><input type="file" id="s-file">
-    <label for="s-text">Or type a message</label><textarea id="s-text" placeholder="Only the desk can read this."></textarea>
-    <button class="act" id="s-enc" type="button">Lock (encrypt)</button>
+    <h3>2. Encrypt the file</h3>
+    <label for="s-file">File to encrypt</label><input type="file" id="s-file">
+    <label for="s-text">Or enter a message</label><textarea id="s-text" placeholder="Message to encrypt for the selected desk"></textarea>
+    <button class="act" id="s-enc" type="button">Encrypt and download .sdrop file</button>
     <div id="s-enc-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>3. Make your claim secret</h3>
-    <p class="mute">Use a payout address that is <b>not</b> the account you submit from. Only that address can ever collect a reward or prove you sent this. The chain stores only a fingerprint of your secret plus this address (called a commitment), so neither is revealed until you claim.</p>
+    <h3>3. Create a claim secret</h3>
+    <p class="mute">Enter a payout address that is different from the submitting account. The claim secret is bound to this address. Only the committed payout account can claim an awarded bounty or prove authorship. The chain records a commitment — a hash of the secret and payout address — without revealing either value.</p>
     <label for="s-payout">Payout address (g1...)</label><input id="s-payout" placeholder="g1..." autocomplete="off" spellcheck="false">
-    <button class="act" id="s-commit" type="button">Make my secret</button>
+    <button class="act" id="s-commit" type="button">Generate claim secret</button>
     <div id="s-commit-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>4. Upload the encrypted file, then file the drop</h3>
-    <p class="mute">Upload the locked <code>.sdrop</code> file you downloaded to any public host (IPFS, Arweave, any https link). Nobody can read it without the desk key. Filing needs the Adena wallet.</p>
+    <h3>4. Upload the encrypted file and submit the drop</h3>
+    <p class="mute">Upload the downloaded <code>.sdrop</code> file to a public host, such as IPFS, Arweave, or an HTTPS server. The file can be decrypted only with the desk private key. Submission is signed with the Adena wallet.</p>
     <label for="s-link">Link to the encrypted file</label><input id="s-link" placeholder="ipfs://... or https://..." autocomplete="off" spellcheck="false">
-    <label for="s-title">Public title (no secrets here)</label><input id="s-title" maxlength="120" placeholder="Payroll records, Jan to Apr">
-    <label for="s-bounty">Bounty number from the desk page (0 if none)</label><input id="s-bounty" value="0" inputmode="numeric">
-    <button class="act" id="s-submit-adena" type="button">Sign with Adena</button>
-    <button class="sec" id="s-submit-web" type="button">Open in gnoweb</button>
+    <label for="s-title">Public title</label><input id="s-title" maxlength="120" placeholder="Title visible on-chain">
+    <label for="s-bounty">Bounty ID (enter 0 if this drop is not for a bounty)</label><input id="s-bounty" value="0" inputmode="numeric">
+    <button class="act" id="s-submit-adena" type="button">Submit drop with Adena</button>
+    <button class="sec" id="s-submit-web" type="button">Submit through gnoweb</button>
     <div id="s-submit-out" role="status"></div>
   </div>
 </div></section>
@@ -118,95 +123,130 @@
 <!-- DESK -->
 <section id="desk" class="view"><div class="wrap pad">
   <h2 class="title">Journalist desk</h2>
-  <p class="lede">You are the journalist. Open a desk, unlock what sources send you, and rule on it in public.</p>
+  <p class="lede">For journalists. Register a desk, decrypt submitted drops, record public rulings, and administer bounties.</p>
   <div class="card">
-    <h3>Create a desk key</h3>
-    <p class="mute">The private key never leaves this phone unless you export it. Lose it and you cannot read drops sent to you.</p>
-    <button class="act" id="d-gen" type="button">Generate keypair</button>
-    <button class="sec" id="d-load" type="button">Load saved key</button>
+    <h3>Desk key pair</h3>
+    <p class="mute">Generate a new key pair or load a saved key. The private key remains on this device unless you export or save it. If the private key is lost, drops encrypted to this desk cannot be decrypted.</p>
+    <button class="act" id="d-gen" type="button">Generate key pair</button>
+    <button class="sec" id="d-load" type="button">Load saved key pair</button>
     <div id="d-gen-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Register on-chain</h3>
+    <h3>Register desk</h3>
     <div id="d-mine" role="status" hidden></div>
     <div id="d-reg-form">
-    <label for="d-handle">Handle</label><input id="d-handle" placeholder="lagos-labour" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <label for="d-bio">One-line bio</label><input id="d-bio" maxlength="280" placeholder="Labour desk covering wages in Lagos">
-    <button class="act" id="d-reg-adena" type="button">Sign with Adena</button>
-    <button class="sec" id="d-reg-web" type="button">Open in gnoweb</button>
+    <label for="d-handle">Desk handle</label><input id="d-handle" placeholder="desk-handle" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="d-bio">Desk description</label><input id="d-bio" maxlength="280" placeholder="Public description of this desk">
+    <button class="act" id="d-reg-adena" type="button">Register desk with Adena</button>
+    <button class="sec" id="d-reg-web" type="button">Register through gnoweb</button>
     </div>
     <div id="d-reg-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Unlock a drop</h3>
+    <h3>Decrypt a drop</h3>
     <label for="d-file">Encrypted .sdrop file</label><input type="file" id="d-file">
-    <label for="d-sk">Desk private key (from Create a desk key)</label><input id="d-sk" type="password" autocomplete="off">
-    <button class="act" id="d-dec" type="button">Unlock (decrypt)</button>
+    <label for="d-sk">Desk private key</label><input id="d-sk" type="password" autocomplete="off">
+    <button class="act" id="d-dec" type="button">Decrypt file</button>
     <div id="d-dec-out" role="status"></div>
   </div>
   <div class="card">
     <h3>Post a bounty</h3>
-    <p class="mute">Sign with the account that owns the desk. The reward is held by the realm until you award it.</p>
-    <label for="b-title">Title (public)</label><input id="b-title" maxlength="120" placeholder="Unpaid wages at a Lagos factory">
-    <label for="b-brief">Brief (public)</label><input id="b-brief" maxlength="500" placeholder="Payroll records showing withheld pay">
-    <label for="b-days">Days open (1 to 90)</label><input id="b-days" value="14" inputmode="numeric">
-    <label for="b-amt">Reward (GNOT)</label><input id="b-amt" value="1" inputmode="decimal">
+    <p class="mute">Post from the account that owns the desk. The bounty amount is escrowed by the realm until it is awarded and claimed, or refunded under the realm rules.</p>
+    <label for="b-title">Bounty title</label><input id="b-title" maxlength="120" placeholder="Public bounty title">
+    <label for="b-brief">Bounty brief</label><input id="b-brief" maxlength="600" placeholder="Evidence requested and acceptance criteria">
+    <label for="b-days">Duration in days (1–90)</label><input id="b-days" value="14" inputmode="numeric">
+    <label for="b-amt">Bounty amount (GNOT)</label><input id="b-amt" value="1" inputmode="decimal">
     <button class="act" id="b-post" type="button">Post bounty with Adena</button>
     <div id="b-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Review a drop</h3>
-    <p class="mute">After decrypting and checking the hash, record your ruling. The note is public.</p>
-    <label for="r-drop">Drop number</label><input id="r-drop" inputmode="numeric">
-    <label for="r-note">Public note</label><input id="r-note" maxlength="280" placeholder="Authentic, story in progress">
+    <h3>Record a ruling</h3>
+    <p class="mute">Decrypt the drop and verify its hash against the receipt before recording a ruling. Each drop can be ruled on once. The note is public and permanent.</p>
+    <label for="r-drop">Drop ID</label><input id="r-drop" inputmode="numeric">
+    <label for="r-note">Public ruling note</label><input id="r-note" maxlength="280" placeholder="Basis for the ruling">
     <button class="act" id="r-verify" type="button">Mark verified</button>
-    <button class="sec" id="r-reject" type="button">Reject</button>
+    <button class="sec" id="r-reject" type="button">Mark rejected</button>
     <div id="r-out" role="status"></div>
   </div>
   <div class="card">
     <h3>Award a bounty</h3>
-    <p class="mute">The drop must be filed against the bounty and already verified. The source then claims it with their secret.</p>
-    <label for="w-bounty">Bounty number</label><input id="w-bounty" inputmode="numeric">
-    <label for="w-drop">Winning drop number</label><input id="w-drop" inputmode="numeric">
-    <button class="act" id="w-award" type="button">Award with Adena</button>
+    <p class="mute">The drop must have been submitted for this bounty and marked verified. After award, the source claims the bounty by revealing the claim secret from the committed payout account.</p>
+    <label for="w-bounty">Bounty ID</label><input id="w-bounty" inputmode="numeric">
+    <label for="w-drop">Verified drop ID</label><input id="w-drop" inputmode="numeric">
+    <button class="act" id="w-award" type="button">Award bounty with Adena</button>
     <div id="w-out" role="status"></div>
   </div>
 </div></section>
 
 <!-- VERIFY -->
 <section id="verify" class="view"><div class="wrap pad">
-  <h2 class="title">Verify</h2>
-  <p class="lede">Anyone can check that a file is exactly the one that was filed. No wallet needed.</p>
+  <h2 class="title">Verify a receipt</h2>
+  <p class="lede">Verify an encrypted file against its on-chain receipt, or compute a claim commitment. No wallet is required.</p>
   <div class="card">
-    <h3>Check a file against a receipt</h3>
-    <label for="v-file">File (the encrypted .sdrop)</label><input type="file" id="v-file">
-    <label for="v-expect">Fingerprint from the receipt (sha256 on the drop page)</label><input id="v-expect" autocomplete="off" spellcheck="false">
-    <button class="act" id="v-go" type="button">Check file</button>
+    <h3>Verify file hash</h3>
+    <label for="v-file">Encrypted .sdrop file</label><input type="file" id="v-file">
+    <label for="v-expect">SHA-256 hash from the drop receipt</label><input id="v-expect" autocomplete="off" spellcheck="false">
+    <button class="act" id="v-go" type="button">Verify hash</button>
     <div id="v-out" role="status"></div>
   </div>
   <div class="card">
-    <h3>Check a secret against a drop</h3>
-    <p class="mute">Shows the fingerprint (commitment) of a secret and payout address. If it equals the commitment on the drop page, that pair belongs to the drop.</p>
-    <label for="c-secret">Secret</label><input id="c-secret" autocomplete="off" spellcheck="false">
+    <h3>Compute a claim commitment</h3>
+    <p class="mute">Enter a claim secret and payout address to compute their commitment. If the result matches the commitment on a drop receipt, the pair corresponds to that drop.</p>
+    <label for="c-secret">Claim secret</label><input id="c-secret" type="password" autocomplete="off" spellcheck="false">
     <label for="c-payout">Payout address</label><input id="c-payout" autocomplete="off" spellcheck="false">
-    <button class="act" id="c-go" type="button">Show fingerprint</button>
+    <button class="act" id="c-go" type="button">Compute commitment</button>
     <div id="c-out" role="status"></div>
+  </div>
+  <div class="card guide">
+    <h3>What verification proves</h3>
+    <ul class="guide-list">
+      <li><b>Matching file hash:</b> the encrypted file is unchanged since its receipt was recorded on-chain.</li>
+      <li><b>Matching commitment:</b> the claim secret and payout address correspond to the commitment recorded for that drop.</li>
+      <li><b>What it does not prove:</b> verification does not establish that the contents are true. Authenticity is assessed by the journalist and recorded as a public ruling.</li>
+      <li><b>Where computation happens:</b> both checks run in this browser. The file, secret, and payout address are not uploaded for verification.</li>
+    </ul>
+  </div>
+  <div class="card guide">
+    <h3>Example receipt — Onyx testnet</h3>
+    <p class="mute">Use this verifiable testnet example to test the file-hash check. From Home, choose <b>Verify example file</b> to load the example file and compare it with the receipt below.</p>
+    <dl class="guide-rows">
+      <div><dt>Drop</dt><dd>#1 · Desk: lagos-labour</dd></div>
+      <div><dt>SHA-256</dt><dd class="mono">19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722</dd></div>
+      <div><dt>Ruling</dt><dd>Verified</dd></div>
+    </dl>
+    <p class="guide-link"><a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener">View the live realm on Onyx testnet</a></p>
   </div>
 </div></section>
 
 <!-- CLAIM -->
 <section id="claim" class="view"><div class="wrap pad">
-  <h2 class="title">Claim</h2>
-  <p class="lede">You are the source. Collect a bounty, or prove you sent a drop, using the secret only you hold. Switch Adena to your payout account first.</p>
+  <h2 class="title">Claim a bounty</h2>
+  <p class="lede">For sources. Claim an awarded bounty or prove authorship of a drop. Connect Adena with the committed payout account before continuing.</p>
   <div class="card">
-    <h3>Reveal your secret</h3>
-    <p class="warn">Revealing the secret is final.</p>
-    <label for="k-secret">Secret</label><input id="k-secret" type="password" autocomplete="off">
-    <label for="k-bounty">Bounty number (to collect)</label><input id="k-bounty" inputmode="numeric">
-    <button class="act" id="k-claim" type="button">Claim reward</button>
-    <label for="k-drop">Drop number (to prove you sent it, no bounty)</label><input id="k-drop" inputmode="numeric">
-    <button class="sec" id="k-prove" type="button">Prove source</button>
+    <h3>Reveal claim secret</h3>
+    <p class="warn">Revealing the claim secret is permanent and public. Confirm the bounty or drop ID and payout account before signing.</p>
+    <label for="k-secret">Claim secret</label><input id="k-secret" type="password" autocomplete="off">
+    <label for="k-bounty">Bounty ID</label><input id="k-bounty" inputmode="numeric">
+    <button class="act" id="k-claim" type="button">Claim bounty</button>
+    <label for="k-drop">Drop ID for authorship proof</label><input id="k-drop" inputmode="numeric">
+    <button class="sec" id="k-prove" type="button">Prove authorship</button>
     <div id="k-out" role="status"></div>
+  </div>
+  <div class="card guide">
+    <h3>Before you claim</h3>
+    <ul class="guide-list">
+      <li><b>Eligibility:</b> the bounty must have been awarded to a drop that the desk marked verified.</li>
+      <li><b>Payout account:</b> sign from the account committed when the drop was submitted. This account should be different from the submitting account, so payment is not sent to the account that filed the drop.</li>
+      <li><b>Check before signing:</b> confirm the bounty ID, the connected Adena account, and the network shown at the top of the page.</li>
+    </ul>
+  </div>
+  <div class="card guide">
+    <h3>After you claim</h3>
+    <ul class="guide-list">
+      <li><b>Payment:</b> the realm transfers the escrowed GNOT to the committed payout account.</li>
+      <li><b>Public record:</b> the revealed claim secret becomes permanently visible on-chain. It cannot be withdrawn or made private again.</li>
+      <li><b>Prove authorship:</b> use this option when no bounty payment is being claimed. It records that the committed payout account holds the secret for the specified drop.</li>
+    </ul>
   </div>
 </div></section>
 
@@ -214,23 +254,45 @@
 <section id="settings" class="view"><div class="wrap pad">
   <h2 class="title">Settings</h2>
   <div class="card">
-    <h3>Realm and network</h3>
-    <p class="mute">Network: Onyx testnet (onyx-1)</p>
+    <h3>Network and realm</h3>
+    <label for="g-chain">Network</label>
+    <select id="g-chain">
+      <option value="onyx-1">Onyx testnet (onyx-1) — live deployment</option>
+      <option value="gnoland-1">Gno.land mainnet (gnoland-1) — pending screening</option>
+    </select>
+    <p class="mute" id="g-net-note" role="status"></p>
     <label for="g-realm">Realm path</label><input id="g-realm" placeholder="gno.land/r/g1.../sealeddrop" autocomplete="off" spellcheck="false">
-    <button class="act" id="g-save" type="button">Save</button>
+    <button class="act" id="g-save" type="button">Save settings</button>
     <div id="g-out" class="mute" role="status"></div>
-    <p class="mute" style="margin-top:12px">Reads use <code>onyx.rpc.onbloc.xyz</code>, the RPC Adena uses. The official Onyx RPC can serve stale data.</p>
+    <p class="mute" style="margin-top:12px">The default network is Onyx testnet until the mainnet realm is deployed and verified. Changing the network or realm path changes where data is read from and where transactions are submitted. Confirm the network shown at the top of the page before signing.</p>
   </div>
   <div class="card">
-    <h3>How encryption works</h3>
-    <p class="mute">Files are encrypted with TweetNaCl <code>box</code> (X25519 + XSalsa20-Poly1305) from a fresh one-time key. Format: <code>SDROP1</code> | ephemeral public key (32 bytes) | nonce (24) | ciphertext. The hash on-chain is sha256 of that whole file. The commitment is <code>sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)</code>.</p>
+    <h3>Encryption and commitment format</h3>
+    <p class="mute">Files are encrypted in the browser with TweetNaCl <code>box</code> (X25519 and XSalsa20-Poly1305) using a fresh ephemeral key pair. The <code>.sdrop</code> format is <code>SDROP1</code>, ephemeral public key, nonce, and ciphertext. The receipt hash is the SHA-256 hash of the complete encrypted file. The claim commitment is <code>sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)</code>.</p>
+  </div>
+  <div class="card guide">
+    <h3>Deployment status</h3>
+    <dl class="guide-rows">
+      <div><dt>Live network</dt><dd>Onyx testnet (onyx-1)</dd></div>
+      <div><dt>Live realm</dt><dd class="mono">gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop</dd></div>
+      <div><dt>Mainnet</dt><dd>Pending screening. The mainnet realm has not been deployed yet.</dd></div>
+    </dl>
+    <p class="mute">Do not enter a mainnet realm path until the deployed path has been published and verified. The testnet realm is never substituted for mainnet.</p>
+  </div>
+  <div class="card guide">
+    <h3>Key and secret storage</h3>
+    <ul class="guide-list">
+      <li><b>Desk private key:</b> store it outside this browser profile. Anyone who obtains it can decrypt drops addressed to the desk.</li>
+      <li><b>Claim secret:</b> retain the claim record generated during submission. Without the secret, an awarded bounty cannot be claimed from the committed payout account.</li>
+      <li><b>Recovery:</b> Sealed Drop has no account recovery service. Lost private keys and claim secrets cannot be restored by the realm.</li>
+    </ul>
   </div>
 </div></section>
 
 </main>
 
 <footer class="sitefoot"><div class="wrap">
-  <p class="fnote">Everything on this site runs in your browser. Nothing you type or pick is uploaded by it. Testnet build: Onyx (onyx-1). <a href="/demo/demo-drop.sdrop" download>Download the demo drop file</a></p>
+  <p class="fnote">Sealed Drop · Encrypted submissions on Gno.land · Default network: Onyx testnet</p>
 </div></footer>
 
 <div class="bar"><div class="in" id="tabs" role="navigation" aria-label="Sections">

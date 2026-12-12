@@ -6,24 +6,82 @@ const dec = new TextDecoder();
 const MAGIC = enc.encode('SDROP1');
 const NETS = {
   // The official Onyx RPC (rpc.onyx.testnets.gno.land) serves stale data; Adena uses onbloc's.
-  'onyx-1': { rpc: 'https://onyx.rpc.onbloc.xyz', web: 'https://onyx.testnets.gno.land' },
+  'onyx-1': {
+    label: 'Onyx testnet (onyx-1)',
+    rpc: 'https://onyx.rpc.onbloc.xyz',
+    web: 'https://onyx.testnets.gno.land',
+    defaultRealm: 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop',
+    deployed: true,
+  },
+  'gnoland-1': {
+    label: 'Gno.land mainnet (gnoland-1)',
+    rpc: 'https://rpc.gno.land',
+    web: 'https://gno.land',
+    // Mainnet realm is pending hackathon screening and is not deployed yet.
+    // Do not silently point mainnet users at the testnet realm: no default
+    // realm is faked here. Enter the mainnet realm path in Settings after
+    // deployment is live and verified.
+    defaultRealm: '',
+    deployed: false,
+  },
 };
-const DEFAULT_REALM = 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop';
+const DEFAULT_REALM = NETS['onyx-1'].defaultRealm;
 
 // ---------- settings
 const cfg = {
-  get chain() { return 'onyx-1'; },
-  get realm() { return localStorage.getItem('sd.realm') || DEFAULT_REALM; },
+  get chain() {
+    const saved = localStorage.getItem('sd.chain');
+    return NETS[saved] ? saved : 'onyx-1';
+  },
+  get realm() {
+    const saved = localStorage.getItem('sd.realm.' + cfg.chain);
+    if (saved !== null) return saved;
+    if (cfg.chain === 'onyx-1') return localStorage.getItem('sd.realm') || DEFAULT_REALM;
+    return NETS[cfg.chain].defaultRealm;
+  },
 };
+function netNote() {
+  const net = NETS[cfg.chain];
+  if (cfg.chain === 'gnoland-1' && !cfg.realm) {
+    return 'Gno.land mainnet is selected. The Sealed Drop mainnet realm has not been deployed; deployment is pending hackathon screening. Enter the verified mainnet realm path after deployment. The testnet realm will not be used for mainnet reads or transactions.';
+  }
+  if (cfg.chain === 'gnoland-1') {
+    return 'Gno.land mainnet is selected (gnoland-1). Data is read through rpc.gno.land. Adena will be asked to switch to gnoland-1 before signing. Realm: ' + cfg.realm;
+  }
+  return 'Onyx testnet is selected (onyx-1). This is the current live deployment. Realm: ' + cfg.realm;
+}
+function updateNetUI() {
+  const banner = $('net-banner');
+  if (banner) {
+    banner.textContent = cfg.chain === 'gnoland-1'
+      ? (cfg.realm ? 'Gno.land mainnet · Confirm realm in Settings' : 'Gno.land mainnet · Realm not deployed')
+      : 'Onyx testnet · Mainnet pending screening';
+    banner.classList.toggle('mainnet', cfg.chain === 'gnoland-1');
+  }
+  const note = $('g-net-note');
+  if (note) note.textContent = netNote();
+  const sel = $('g-chain');
+  if (sel) sel.value = cfg.chain;
+  const realmInput = $('g-realm');
+  if (realmInput) realmInput.value = cfg.realm;
+}
 function loadSettings() {
   const q = new URLSearchParams(location.search);
-  if (q.get('realm')) localStorage.setItem('sd.realm', q.get('realm'));
   if (q.get('chain') && NETS[q.get('chain')]) localStorage.setItem('sd.chain', q.get('chain'));
-  $('g-realm').value = cfg.realm;
+  if (q.get('realm')) localStorage.setItem('sd.realm.' + cfg.chain, q.get('realm'));
+  updateNetUI();
 }
+$('g-chain').onchange = () => {
+  localStorage.setItem('sd.chain', $('g-chain').value);
+  updateNetUI();
+  $('g-out').textContent = netNote();
+};
 $('g-save').onclick = () => {
-  localStorage.setItem('sd.realm', $('g-realm').value.trim());
-  $('g-out').textContent = 'Saved.';
+  localStorage.setItem('sd.chain', $('g-chain').value);
+  localStorage.setItem('sd.realm.' + cfg.chain, $('g-realm').value.trim());
+  if (cfg.chain === 'onyx-1') localStorage.setItem('sd.realm', $('g-realm').value.trim());
+  updateNetUI();
+  $('g-out').textContent = 'Settings saved. ' + netNote();
 };
 
 // ---------- views (hash routing: #send, #desk, #verify, #claim, #settings, #desk=lagos-labour)
@@ -77,13 +135,13 @@ async function qeval(expr) {
 }
 async function fetchKey() {
   const h = $('s-desk').value.trim();
-  if (!cfg.realm) { $('s-fetch-out').textContent = 'Set the realm path in Settings first, or paste the key.'; return; }
+  if (!cfg.realm) { $('s-fetch-out').textContent = 'Enter a realm path in Settings, or enter the desk public key manually.'; return; }
   try {
     const res = await qeval(`${cfg.realm}.GetDeskKey("${h.replace(/[^a-z0-9_-]/g, '')}")`);
     const m = res.match(/"([A-Za-z0-9+/=]{44})"/);
     if (!m) throw new Error(res);
-    $('s-pub').value = m[1]; $('s-fetch-out').innerHTML = '<span class="ok">Key loaded from chain.</span>';
-  } catch (e) { $('s-fetch-out').innerHTML = `<span class="bad">Could not fetch (${esc(e.message)}). Paste the key from the desk page.</span>`; }
+    $('s-pub').value = m[1]; $('s-fetch-out').innerHTML = '<span class="ok">Desk public key retrieved from the chain.</span>';
+  } catch (e) { $('s-fetch-out').innerHTML = `<span class="bad">The desk public key could not be retrieved (${esc(e.message)}). Confirm the desk handle and network, or enter the public key manually.</span>`; }
 }
 $('s-fetch').onclick = fetchKey;
 
@@ -97,9 +155,9 @@ function seal(plain, deskPub) {
   return outb;
 }
 function unseal(blob, deskSk) {
-  for (let i = 0; i < 6; i++) if (blob[i] !== MAGIC[i]) throw new Error('not a Sealed Drop file');
+  for (let i = 0; i < 6; i++) if (blob[i] !== MAGIC[i]) throw new Error('The selected file is not a valid Sealed Drop file.');
   const pt = nacl.box.open(blob.slice(62), blob.slice(38, 62), blob.slice(6, 38), deskSk);
-  if (!pt) throw new Error('wrong key or corrupted file');
+  if (!pt) throw new Error('Decryption failed. The private key is incorrect or the file is corrupted.');
   return pt;
 }
 // Plaintext envelope: 2-byte name length | name | bytes, so the desk gets the original filename.
@@ -109,15 +167,15 @@ function unwrap(u8) { const l = (u8[0] << 8) | u8[1]; return { name: dec.decode(
 let lastHash = '';
 $('s-enc').onclick = async () => {
   try {
-    const pub = unb64($('s-pub').value); if (pub.length !== 32) throw new Error('desk key must be 32 bytes');
+    const pub = unb64($('s-pub').value); if (pub.length !== 32) throw new Error('Enter a valid 32-byte desk public key.');
     const f = await readFile($('s-file'));
     const plain = f ? wrap(f.name, f.bytes) : wrap('message.txt', enc.encode($('s-text').value));
-    if (plain.length <= 13) throw new Error('pick a file or type a message');
+    if (plain.length <= 13) throw new Error('Select a file or enter a message.');
     const blob = seal(plain, pub);
     lastHash = await sha256hex(blob);
     const name = 'drop-' + lastHash.slice(0, 10) + '.sdrop';
     download(name, blob);
-    out('s-enc-out', `Encrypted ${blob.length} bytes. Downloaded <b>${esc(name)}</b>.\nsha256 (contentHash):\n${lastHash}\n${copyBtn(lastHash, 'Copy hash')}<button class="sec" id="s-redl">Download again</button>`, 'ok');
+    out('s-enc-out', `Encryption complete. Downloaded <b>${esc(name)}</b> (${blob.length} bytes).\nSHA-256 content hash:\n${lastHash}\nUpload this encrypted file in step 4 and retain the hash for the receipt.\n${copyBtn(lastHash, 'Copy content hash')}<button class="sec" id="s-redl">Download encrypted file again</button>`, 'ok');
     setTimeout(() => { $('s-redl').onclick = () => download(name, blob); });
     $('s-text').value = '';
   } catch (e) { out('s-enc-out', esc(e.message), 'bad'); }
@@ -126,11 +184,11 @@ $('s-enc').onclick = async () => {
 let lastCommit = '';
 $('s-commit').onclick = async () => {
   const payout = $('s-payout').value.trim();
-  if (!isAddr(payout)) return out('s-commit-out', 'Enter a valid g1 payout address.', 'bad');
+  if (!isAddr(payout)) return out('s-commit-out', 'Enter a valid Gno.land payout address beginning with g1.', 'bad');
   const secret = hex(nacl.randomBytes(32));
   lastCommit = await sha256hex('sealeddrop/v1|' + secret + '|' + payout);
-  const backup = `Sealed Drop secret\nsecret: ${secret}\npayout: ${payout}\ncommitment: ${lastCommit}\ncontentHash: ${lastHash}\n`;
-  out('s-commit-out', `<b class="warn">Save this secret somewhere safe. It is shown once and is the only way to claim.</b>\nsecret:\n${secret}\n\ncommitment:\n${lastCommit}\n${copyBtn(secret, 'Copy secret')}${copyBtn(lastCommit, 'Copy commitment')}<button class="sec" id="s-bk">Download backup</button>`);
+  const backup = `Sealed Drop claim record\nClaim secret: ${secret}\nPayout address: ${payout}\nCommitment: ${lastCommit}\nContent hash: ${lastHash}\nStore this record securely. The claim secret cannot be recovered.\n`;
+  out('s-commit-out', `<b class="warn">Store the claim secret securely. It is displayed once and cannot be recovered. It is required to claim an awarded bounty or prove authorship.</b>\nClaim secret:\n${secret}\n\nCommitment:\n${lastCommit}\n${copyBtn(secret, 'Copy claim secret')}${copyBtn(lastCommit, 'Copy commitment')}<button class="sec" id="s-bk">Download claim record</button>`);
   setTimeout(() => { $('s-bk').onclick = () => download('sealed-drop-secret.txt', enc.encode(backup), 'text/plain'); });
 };
 
@@ -138,81 +196,82 @@ $('s-commit').onclick = async () => {
 function showKeys(kp) {
   const pk = b64(kp.publicKey), sk = b64(kp.secretKey);
   $('d-sk').value = sk;
-  out('d-gen-out', `Public key (share this, goes on-chain):\n${pk}\n${copyBtn(pk, 'Copy public key')}\n\nSecret key (never share):\n${sk.slice(0, 6)}... (hidden)\n<button class="sec" id="d-exp">Download key backup</button><button class="sec" id="d-save">Save on this phone</button>`);
+  out('d-gen-out', `Desk public key (published on-chain during registration):\n${pk}\n${copyBtn(pk, 'Copy public key')}\n\nDesk private key: stored in the field below and not displayed. Do not share it. Anyone with this key can decrypt drops sent to the desk.\n<button class="sec" id="d-exp">Download private key backup</button><button class="sec" id="d-save">Save key pair on this device</button>`);
   setTimeout(() => {
     $('d-exp').onclick = () => download('sealed-drop-desk-key.json', enc.encode(JSON.stringify({ publicKey: pk, secretKey: sk }, null, 1)), 'application/json');
-    $('d-save').onclick = () => { localStorage.setItem('sd.deskkey', JSON.stringify({ publicKey: pk, secretKey: sk })); $('d-save').textContent = 'Saved'; };
+    $('d-save').onclick = () => { localStorage.setItem('sd.deskkey', JSON.stringify({ publicKey: pk, secretKey: sk })); $('d-save').textContent = 'Saved on this device'; };
   });
   window._deskPub = pk;
 }
 $('d-gen').onclick = () => showKeys(nacl.box.keyPair());
 $('d-load').onclick = () => {
   const s = localStorage.getItem('sd.deskkey');
-  if (!s) return out('d-gen-out', 'No key saved on this phone.', 'bad');
+  if (!s) return out('d-gen-out', 'No desk key pair is saved on this device.', 'bad');
   const k = JSON.parse(s); showKeys({ publicKey: unb64(k.publicKey), secretKey: unb64(k.secretKey) });
 };
 $('d-dec').onclick = async () => {
   try {
-    const f = await readFile($('d-file')); if (!f) throw new Error('pick the .sdrop file');
-    const sk = unb64($('d-sk').value); if (sk.length !== 32) throw new Error('secret key must be 32 bytes');
+    const f = await readFile($('d-file')); if (!f) throw new Error('Select an encrypted .sdrop file.');
+    const sk = unb64($('d-sk').value); if (sk.length !== 32) throw new Error('Enter a valid 32-byte desk private key.');
     const h = await sha256hex(f.bytes);
     const { name, bytes } = unwrap(unseal(f.bytes, sk));
     let preview = '';
     if (/\.(txt|md|csv|json)$/i.test(name) && bytes.length < 20000) preview = '\n\n' + esc(dec.decode(bytes));
-    out('d-dec-out', `Decrypted <b>${esc(name)}</b> (${bytes.length} bytes).\nsha256 of encrypted file: ${h}\nCompare it with the drop's receipt.<button class="sec" id="d-dl">Download plaintext</button>${preview}`, 'ok');
+    out('d-dec-out', `Decryption complete: <b>${esc(name)}</b> (${bytes.length} bytes).\nSHA-256 hash of encrypted file: ${h}\nConfirm that this hash matches the drop receipt before recording a ruling.<button class="sec" id="d-dl">Download decrypted file</button>${preview}`, 'ok');
     setTimeout(() => { $('d-dl').onclick = () => download(name, bytes); });
   } catch (e) { out('d-dec-out', esc(e.message), 'bad'); }
 };
 
 // ---------- verify
 $('v-go').onclick = async () => {
-  const f = await readFile($('v-file')); if (!f) return out('v-out', 'Pick a file.', 'bad');
+  const f = await readFile($('v-file')); if (!f) return out('v-out', 'Select an encrypted .sdrop file.', 'bad');
   const h = await sha256hex(f.bytes), exp = $('v-expect').value.trim().toLowerCase();
-  if (!exp) return out('v-out', h);
-  out('v-out', `${h}\n${h === exp ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === exp ? 'ok' : 'bad');
+  if (!exp) return out('v-out', 'SHA-256 hash:\n' + h + '\nEnter the hash from the drop receipt to compare.');
+  out('v-out', `SHA-256 hash:\n${h}\n${h === exp ? 'Verified: this file matches the receipt.' : 'Not verified: this file does not match the receipt.'}`, h === exp ? 'ok' : 'bad');
 };
 $('c-go').onclick = async () => out('c-out', await sha256hex('sealeddrop/v1|' + $('c-secret').value.trim() + '|' + $('c-payout').value.trim()));
 
 // Turn wallet / chain errors into plain sentences.
 const REALM_MSG = {
-  'this address already owns a desk': 'This account already runs a desk. Each account can run one desk.',
-  'handle already taken': 'That desk name is taken. Pick another one.',
-  'invalid handle': 'Desk names use 3 to 24 lowercase letters, numbers, - or _, and start with a letter.',
-  'invalid pubkey': 'The desk key is not valid. Generate or load a desk key first.',
-  'unknown desk': 'No desk with that name exists. Check the spelling.',
-  'unknown drop': 'No drop with that number exists.',
-  'unknown bounty': 'No bounty with that number exists.',
-  'you do not own a desk': 'This account does not run a desk. Register a desk first, or switch to the account that owns it.',
-  'only the desk owner can review its drops': 'Only the account that runs this drop\'s desk can review it. Switch to that account in Adena.',
-  'drop already reviewed': 'This drop has already been reviewed.',
-  'bounty belongs to another desk': 'This bounty belongs to another desk.',
-  'bounty is closed': 'This bounty is closed.',
-  'bounty is not awaiting a claim': 'This bounty has nothing to claim. It has not been awarded yet, or it is already paid.',
-  'verify the drop before awarding it': 'Mark the drop verified before awarding the bounty.',
-  'drop was not filed against this bounty': 'That drop was not filed for this bounty.',
-  'secret does not open': 'That secret does not match for this account. Check the secret, and make sure Adena is on your payout account.',
-  'already proven': 'This drop has already been proven.',
-  'days must be between 1 and 90': 'Days open must be between 1 and 90.',
-  'link must be': 'The file link must start with ipfs://, ar:// or https:// and have no spaces.',
-  'contentHash must be': 'Lock (encrypt) a file first so there is a fingerprint to file.',
-  'commitment must be': 'Make your secret first (step 3).',
-  'attach the reward': 'Enter a reward amount above 0.',
-  'too long': 'One of the text fields is too long. Shorten it and try again.',
-  'insufficient': 'This account does not have enough GNOT for the fee or storage deposit. Add some GNOT and try again.',
-  'out of gas': 'The transaction ran out of gas. Try again.',
+  'this address already owns a desk': 'This account already owns a desk. Each account may register one desk.',
+  'handle already taken': 'That desk handle is already registered. Choose another handle.',
+  'invalid handle': 'Desk handles must contain 3 to 24 lowercase letters, numbers, hyphens, or underscores, and must begin with a letter.',
+  'invalid pubkey': 'The desk public key is invalid. Generate or load a desk key pair first.',
+  'unknown desk': 'No desk is registered with that handle. Confirm the handle and selected network.',
+  'unknown drop': 'No drop exists with that ID.',
+  'unknown bounty': 'No bounty exists with that ID.',
+  'you do not own a desk': 'The connected account does not own a desk. Register a desk or connect the account that owns it.',
+  'only the desk owner can review its drops': 'Only the account that owns the receiving desk may record a ruling for this drop. Connect that account in Adena.',
+  'drop already reviewed': 'A ruling has already been recorded for this drop.',
+  'bounty belongs to another desk': 'This bounty belongs to a different desk.',
+  'bounty is closed': 'This bounty is no longer open.',
+  'bounty is not awaiting a claim': 'This bounty is not available to claim. It may not have been awarded, or it may already have been paid.',
+  'verify the drop before awarding it': 'The drop must be marked verified before the bounty can be awarded.',
+  'drop was not filed against this bounty': 'That drop was not submitted for this bounty.',
+  'secret does not open': 'The claim secret does not match this payout account. Confirm the secret and connect the committed payout account in Adena.',
+  'already proven': 'Authorship of this drop has already been proven.',
+  'days must be between 1 and 90': 'Bounty duration must be between 1 and 90 days.',
+  'link must be': 'The encrypted file link must begin with ipfs://, ar://, or https:// and must not contain spaces.',
+  'contentHash must be': 'Encrypt a file in step 2 before submitting the drop.',
+  'commitment must be': 'Create a claim secret in step 3 before submitting the drop.',
+  'attach the reward': 'Enter a bounty amount greater than zero.',
+  'too long': 'One or more text fields exceed the permitted length. Shorten the text and try again.',
+  'insufficient': 'The connected account does not have sufficient GNOT for the transaction fee or storage deposit.',
+  'out of gas': 'The transaction exceeded the available gas. Review the transaction and try again.',
 };
 function friendly(r) {
   const raw = typeof r === 'string' ? r : (r && (r.message || '')) + ' ' + (r && r.type || '') + ' ' + JSON.stringify((r && r.data) || {});
   const low = raw.toLowerCase();
-  if (/reject|cancel|denied/.test(low) && !/rejectdrop/.test(low)) return 'You cancelled in Adena. Nothing was sent.';
-  if (/locked|not.?connected|unauthorized/.test(low)) return 'Unlock Adena and connect this site, then try again.';
-  for (const k in REALM_MSG) if (low.includes(k)) return 'The network did not accept this: ' + REALM_MSG[k];
-  return 'Adena could not send this transaction. Nothing was charged. Check the fields and try again.';
+  if (/reject|cancel|denied/.test(low) && !/rejectdrop/.test(low)) return 'The transaction was cancelled in Adena. No transaction was submitted.';
+  if (/locked|not.?connected|unauthorized/.test(low)) return 'Unlock Adena, connect this site, and try again.';
+  for (const k in REALM_MSG) if (low.includes(k)) return 'Transaction rejected: ' + REALM_MSG[k];
+  return 'The transaction could not be submitted through Adena. Confirm the selected network, account, and field values, then try again.';
 }
 
 // ---------- wallet: Adena (extension, or the browser inside the Adena app)
-const NO_WALLET = 'No Adena wallet found in this browser. Open this page in the Adena app\'s built-in browser, or in desktop Chrome with the Adena extension, then try again.';
+const NO_WALLET = 'Adena wallet was not detected in this browser. Open this page in the Adena app browser or in a desktop browser with the Adena extension installed.';
 async function sendTx(outId, chainId, messages, gasWanted) {
+  if (!cfg.realm) return out(outId, 'No realm path is set for ' + NETS[cfg.chain].label + '. ' + netNote(), 'bad');
   const gas = gasWanted || 20000000;
   const fee = Math.ceil(gas / 1000) + 1000; // chain gas price is 1ugnot per 1000 gas
   if (!window.adena) return out(outId, NO_WALLET, 'bad');
@@ -223,7 +282,7 @@ async function sendTx(outId, chainId, messages, gasWanted) {
     const res = await window.adena.DoContract({ messages, gasFee: fee, gasWanted: gas, memo: 'sealed-drop' });
     const ok = res && res.status === 'success';
     const hash = res && res.data && (res.data.hash || res.data.txHash);
-    out(outId, ok ? 'Transaction sent.' + (hash ? '\ntx: ' + esc(hash) : '') : esc(friendly(res)), ok ? 'ok' : 'bad');
+    out(outId, ok ? 'Transaction submitted.' + (hash ? '\nTransaction hash: ' + esc(hash) : '') : esc(friendly(res)), ok ? 'ok' : 'bad');
   } catch (e) { out(outId, esc(friendly(e)), 'bad'); }
 }
 async function needAddr(outId) {
@@ -232,18 +291,18 @@ async function needAddr(outId) {
     await window.adena.AddEstablish('Sealed Drop');
     const a = await window.adena.GetAccount();
     if (a && a.data && a.data.address) return a.data.address;
-    out(outId, 'Unlock Adena and pick an account, then try again.', 'bad');
+    out(outId, 'Unlock Adena and select an account, then try again.', 'bad');
   } catch (e) { out(outId, esc(e.message || String(e)), 'bad'); }
   return null;
 }
 function call(caller, func, args, send) { return { type: '/vm.m_call', value: { caller, send: send || '', pkg_path: cfg.realm, func, args } }; }
-function gnowebHelp(func, extra) { return `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}$help&func=${func}${extra || ''}`; }
+function gnowebHelp(func, extra) { if (!cfg.realm) return NETS[cfg.chain].web + '/'; return `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}$help&func=${func}${extra || ''}`; }
 
 $('s-submit-adena').onclick = async () => {
-  if (!cfg.realm) return out('s-submit-out', 'Set the realm path in Settings.', 'bad');
+  if (!cfg.realm) return out('s-submit-out', 'Enter a realm path in Settings before submitting.', 'bad');
   const a = await needAddr('s-submit-out'); if (!a) return;
   const args = [$('s-desk').value.trim(), $('s-title').value.trim(), lastHash, $('s-link').value.trim(), lastCommit, String(parseInt($('s-bounty').value || '0', 10))];
-  if (!lastHash || !lastCommit) return out('s-submit-out', 'Do steps 2 and 3 first.', 'bad');
+  if (!lastHash || !lastCommit) return out('s-submit-out', 'Complete steps 2 and 3 before submitting the drop.', 'bad');
   sendTx('s-submit-out', cfg.chain, [call(a, 'SubmitDrop', args)]);
 };
 $('s-submit-web').onclick = () => {
@@ -251,27 +310,37 @@ $('s-submit-web').onclick = () => {
   window.open(gnowebHelp('SubmitDrop', '&' + p.toString()), '_blank');
 };
 $('d-reg-adena').onclick = async () => {
-  if (!cfg.realm) return out('d-reg-out', 'Set the realm path in Settings.', 'bad');
-  if (!window._deskPub) return out('d-reg-out', 'Generate or load a desk key first.', 'bad');
+  if (!cfg.realm) return out('d-reg-out', 'Enter a realm path in Settings before registering.', 'bad');
+  if (!window._deskPub) return out('d-reg-out', 'Generate or load a desk key pair before registering.', 'bad');
   const a = await needAddr('d-reg-out'); if (!a) return;
   if (await showMyDesk(a)) return;
   sendTx('d-reg-out', cfg.chain, [call(a, 'RegisterDesk', [$('d-handle').value.trim(), window._deskPub, $('d-bio').value.trim()])]);
 };
 $('d-reg-web').onclick = () => window.open(gnowebHelp('RegisterDesk', '&' + new URLSearchParams({ handle: $('d-handle').value.trim(), pubkey: window._deskPub || '', bio: $('d-bio').value.trim() })), '_blank');
-$('k-claim').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ClaimReward', [String(parseInt($('k-bounty').value, 10)), $('k-secret').value.trim()])]); };
-$('k-prove').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ProveSource', [String(parseInt($('k-drop').value, 10)), $('k-secret').value.trim()])]); };
+$('k-claim').onclick = async () => {
+  const id = parseInt($('k-bounty').value, 10);
+  if (!(id > 0)) return out('k-out', 'Enter a valid bounty ID.', 'bad');
+  if (!$('k-secret').value.trim()) return out('k-out', 'Enter the claim secret.', 'bad');
+  const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ClaimReward', [String(id), $('k-secret').value.trim()])]);
+};
+$('k-prove').onclick = async () => {
+  const id = parseInt($('k-drop').value, 10);
+  if (!(id > 0)) return out('k-out', 'Enter a valid drop ID.', 'bad');
+  if (!$('k-secret').value.trim()) return out('k-out', 'Enter the claim secret.', 'bad');
+  const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ProveSource', [String(id), $('k-secret').value.trim()])]);
+};
 
 // ---------- desk actions: bounty, review, award
 $('b-post').onclick = async () => {
   const amt = parseFloat($('b-amt').value); const days = parseInt($('b-days').value, 10);
-  if (!(amt > 0)) return out('b-out', 'Enter the reward in GNOT.', 'bad');
-  if (!(days >= 1 && days <= 90)) return out('b-out', 'Days must be between 1 and 90.', 'bad');
-  if (!$('b-title').value.trim()) return out('b-out', 'Add a title.', 'bad');
+  if (!(amt > 0)) return out('b-out', 'Enter a bounty amount greater than zero.', 'bad');
+  if (!(days >= 1 && days <= 90)) return out('b-out', 'Bounty duration must be between 1 and 90 days.', 'bad');
+  if (!$('b-title').value.trim()) return out('b-out', 'Enter a bounty title.', 'bad');
   const a = await needAddr('b-out'); if (!a) return;
   sendTx('b-out', cfg.chain, [call(a, 'PostBounty', [$('b-title').value.trim(), $('b-brief').value.trim(), String(days)], Math.round(amt * 1e6) + 'ugnot')]);
 };
 const reviewBtn = (func) => async () => {
-  const id = parseInt($('r-drop').value, 10); if (!(id > 0)) return out('r-out', 'Enter the drop id.', 'bad');
+  const id = parseInt($('r-drop').value, 10); if (!(id > 0)) return out('r-out', 'Enter a valid drop ID.', 'bad');
   const a = await needAddr('r-out'); if (!a) return;
   sendTx('r-out', cfg.chain, [call(a, func, [String(id), $('r-note').value.trim()])]);
 };
@@ -279,7 +348,7 @@ $('r-verify').onclick = reviewBtn('VerifyDrop');
 $('r-reject').onclick = reviewBtn('RejectDrop');
 $('w-award').onclick = async () => {
   const b = parseInt($('w-bounty').value, 10), d = parseInt($('w-drop').value, 10);
-  if (!(b > 0 && d > 0)) return out('w-out', 'Enter the bounty id and the drop id.', 'bad');
+  if (!(b > 0 && d > 0)) return out('w-out', 'Enter a valid bounty ID and drop ID.', 'bad');
   const a = await needAddr('w-out'); if (!a) return;
   sendTx('w-out', cfg.chain, [call(a, 'AwardBounty', [String(b), String(d)])]);
 };
@@ -294,9 +363,9 @@ $('to-try').onclick = (e) => { e.preventDefault(); $('try').scrollIntoView({ beh
 $('demo-send').onclick = async () => {
   go('source');
   $('s-desk').value = DEMO_DESK;
-  if (!$('s-text').value) $('s-text').value = 'Demo message: payroll shows four months of unpaid wages.';
+  if (!$('s-text').value) $('s-text').value = 'Example message for testing encryption.';
   await fetchKey();
-  if ($('s-pub').value) $('s-fetch-out').innerHTML = '<span class="ok">Demo desk lagos-labour loaded from chain. Press Lock (encrypt) to see your message sealed for it.</span>';
+  if ($('s-pub').value) $('s-fetch-out').innerHTML = '<span class="ok">Example desk loaded from Onyx testnet. Continue to step 2 to encrypt a file or message for this desk.</span>';
 };
 $('demo-verify').onclick = async () => {
   go('verify');
@@ -304,8 +373,8 @@ $('demo-verify').onclick = async () => {
   try {
     const r = await fetch('/demo/demo-drop.sdrop'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const h = await sha256hex(new Uint8Array(await r.arrayBuffer()));
-    out('v-out', `Checked demo-drop.sdrop against the receipt of drop #1.\n${h}\n${h === DEMO_HASH ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === DEMO_HASH ? 'ok' : 'bad');
-  } catch (e) { out('v-out', 'Could not load the demo file (' + esc(e.message) + ').', 'bad'); }
+    out('v-out', `Example file checked against the Onyx testnet receipt for drop #1.\nSHA-256 hash:\n${h}\n${h === DEMO_HASH ? 'Verified: this file matches the receipt.' : 'Not verified: this file does not match the receipt.'}`, h === DEMO_HASH ? 'ok' : 'bad');
+  } catch (e) { out('v-out', 'The example file could not be loaded (' + esc(e.message) + ').', 'bad'); }
 };
 
 // ---------- does the connected account already run a desk?
@@ -317,7 +386,7 @@ async function showMyDesk(addr) {
   const box = $('d-mine');
   if (!h) { box.hidden = true; $('d-reg-form').hidden = false; return false; }
   const url = `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}:desk/${h}`;
-  box.innerHTML = `<div class="out ok">You already run desk <b>${esc(h)}</b>. Each account can run one desk.\n<a href="${esc(url)}" rel="noopener">Open desk ${esc(h)} <span aria-hidden="true">→</span></a></div>`;
+  box.innerHTML = `<div class="out ok">The connected account already owns desk <b>${esc(h)}</b>. Each account may register one desk.\n<a href="${esc(url)}" rel="noopener">View desk ${esc(h)} <span aria-hidden="true">→</span></a></div>`;
   box.hidden = false; $('d-reg-form').hidden = true; $('d-reg-out').innerHTML = '';
   return true;
 }

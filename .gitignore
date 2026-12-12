@@ -12,5 +12,5 @@ node_modules/
 *.pem
 demo.json
 design-system/
-*.json
+*.local.json
 screens/*-full.png
