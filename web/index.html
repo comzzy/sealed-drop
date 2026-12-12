@@ -197,6 +197,25 @@
     <button class="act" id="c-go" type="button">Compute commitment</button>
     <div id="c-out" role="status"></div>
   </div>
+  <div class="card guide">
+    <h3>What verification proves</h3>
+    <ul class="guide-list">
+      <li><b>Matching file hash:</b> the encrypted file is unchanged since its receipt was recorded on-chain.</li>
+      <li><b>Matching commitment:</b> the claim secret and payout address correspond to the commitment recorded for that drop.</li>
+      <li><b>What it does not prove:</b> verification does not establish that the contents are true. Authenticity is assessed by the journalist and recorded as a public ruling.</li>
+      <li><b>Where computation happens:</b> both checks run in this browser. The file, secret, and payout address are not uploaded for verification.</li>
+    </ul>
+  </div>
+  <div class="card guide">
+    <h3>Example receipt — Onyx testnet</h3>
+    <p class="mute">Use this verifiable testnet example to test the file-hash check. From Home, choose <b>Verify example file</b> to load the example file and compare it with the receipt below.</p>
+    <dl class="guide-rows">
+      <div><dt>Drop</dt><dd>#1 · Desk: lagos-labour</dd></div>
+      <div><dt>SHA-256</dt><dd class="mono">19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722</dd></div>
+      <div><dt>Ruling</dt><dd>Verified</dd></div>
+    </dl>
+    <p class="guide-link"><a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener">View the live realm on Onyx testnet</a></p>
+  </div>
 </div></section>
 
 <!-- CLAIM -->
@@ -212,6 +231,22 @@
     <label for="k-drop">Drop ID for authorship proof</label><input id="k-drop" inputmode="numeric">
     <button class="sec" id="k-prove" type="button">Prove authorship</button>
     <div id="k-out" role="status"></div>
+  </div>
+  <div class="card guide">
+    <h3>Before you claim</h3>
+    <ul class="guide-list">
+      <li><b>Eligibility:</b> the bounty must have been awarded to a drop that the desk marked verified.</li>
+      <li><b>Payout account:</b> sign from the account committed when the drop was submitted. This account should be different from the submitting account, so payment is not sent to the account that filed the drop.</li>
+      <li><b>Check before signing:</b> confirm the bounty ID, the connected Adena account, and the network shown at the top of the page.</li>
+    </ul>
+  </div>
+  <div class="card guide">
+    <h3>After you claim</h3>
+    <ul class="guide-list">
+      <li><b>Payment:</b> the realm transfers the escrowed GNOT to the committed payout account.</li>
+      <li><b>Public record:</b> the revealed claim secret becomes permanently visible on-chain. It cannot be withdrawn or made private again.</li>
+      <li><b>Prove authorship:</b> use this option when no bounty payment is being claimed. It records that the committed payout account holds the secret for the specified drop.</li>
+    </ul>
   </div>
 </div></section>
 
@@ -234,6 +269,23 @@
   <div class="card">
     <h3>Encryption and commitment format</h3>
     <p class="mute">Files are encrypted in the browser with TweetNaCl <code>box</code> (X25519 and XSalsa20-Poly1305) using a fresh ephemeral key pair. The <code>.sdrop</code> format is <code>SDROP1</code>, ephemeral public key, nonce, and ciphertext. The receipt hash is the SHA-256 hash of the complete encrypted file. The claim commitment is <code>sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)</code>.</p>
+  </div>
+  <div class="card guide">
+    <h3>Deployment status</h3>
+    <dl class="guide-rows">
+      <div><dt>Live network</dt><dd>Onyx testnet (onyx-1)</dd></div>
+      <div><dt>Live realm</dt><dd class="mono">gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop</dd></div>
+      <div><dt>Mainnet</dt><dd>Pending screening. The mainnet realm has not been deployed yet.</dd></div>
+    </dl>
+    <p class="mute">Do not enter a mainnet realm path until the deployed path has been published and verified. The testnet realm is never substituted for mainnet.</p>
+  </div>
+  <div class="card guide">
+    <h3>Key and secret storage</h3>
+    <ul class="guide-list">
+      <li><b>Desk private key:</b> store it outside this browser profile. Anyone who obtains it can decrypt drops addressed to the desk.</li>
+      <li><b>Claim secret:</b> retain the claim record generated during submission. Without the secret, an awarded bounty cannot be claimed from the committed payout account.</li>
+      <li><b>Recovery:</b> Sealed Drop has no account recovery service. Lost private keys and claim secrets cannot be restored by the realm.</li>
+    </ul>
   </div>
 </div></section>
 
