@@ -205,3 +205,20 @@ ol.how{padding-left:20px;color:var(--muted)}
 .hero .herolink{margin-right:var(--s4)}
 .demo-cta a.sec{display:inline-flex;align-items:center;min-height:48px;padding:0 var(--s4);border-radius:10px;font:600 16px var(--f-body);color:var(--text);border:2px solid var(--muted);text-decoration:none}
 @media(min-width:900px){.hero .herostory{grid-column:1}}
+
+/* clean home: fewer words, no repetition */
+.hero .wrap{padding-top:var(--s7);padding-bottom:var(--s7)}
+.herostory{margin:var(--s4) 0 var(--s5);font-size:1.125rem;max-width:34ch}
+.hero .cta{max-width:520px}
+.hero .btn{flex:1 1 150px;min-height:52px}
+.stats{font:700 1.0625rem var(--f-display);margin-bottom:var(--s4)}
+.tag.proof{margin-top:0;max-width:560px}
+.proof-links{margin-top:var(--s4)}
+.demo-cta{margin-top:var(--s4)}
+.block{padding-top:var(--s7)}
+@media(min-width:900px){
+  .hero .wrap{display:block;max-width:1200px;padding-top:96px;padding-bottom:96px}
+  .hero h1{max-width:16ch}
+  .proof-links{grid-template-columns:1fr 1fr;max-width:760px}
+  .links{grid-template-columns:1fr 1fr}
+}

@@ -29,57 +29,53 @@
 <section id="home" class="view on">
   <div class="hero"><div class="wrap">
     <h1>Anonymous whistleblower drops with <span class="nb">on-chain</span> bounties</h1>
-    <p class="herostory">Ada worked four months without pay and has the payroll file to prove it. Watch her file drop #4, get verified in public, and claim bounty #4 — 0.30 to 2.27 GNOT — without being exposed.</p>
-    <a class="herolink" href="https://youtu.be/IZNzVF0rKts" rel="noopener">Watch the 1:59 demo video <span aria-hidden="true">→</span></a>
-    <a class="herolink" href="#try" id="to-try">Try it in 4 steps <span aria-hidden="true">→</span></a>
-    <article class="tag" aria-label="Example receipt from earlier Onyx testnet history">
-      <h3>Example receipt (testnet history): drop #1<br>desk lagos-labour</h3>
-      <div class="row"><span class="k">file</span><span class="v">payroll-jan-apr <span class="redact" role="img" aria-label="contents encrypted"></span></span></div>
-      <div class="row"><span class="k">sha256</span><span class="v">19e9ef0b…1fa5a722</span></div>
-      <div class="row"><span class="k">filed at block</span><span class="v">1,797,103</span></div>
-      <div class="row"><span class="k">desk ruling</span><span class="v">verified</span></div>
-      <div class="row"><span class="k">submitted by</span><span class="v"><span class="redact w3" role="img" aria-label="a throwaway account"></span></span></div>
-      <span class="stamp" aria-hidden="true">VERIFIED</span>
-    </article>
+    <p class="herostory">Ada proved four months of unpaid wages — and got paid without being exposed.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://youtu.be/IZNzVF0rKts" rel="noopener">Watch demo</a>
+      <a class="btn ghost" href="#try" id="to-try">Try it</a>
+    </div>
   </div></div>
 
   <div class="wrap">
     <div class="block" id="try">
-      <h2>Try it in 4 steps</h2>
+      <h2>How it works</h2>
       <ol class="steps walk">
-        <li><a href="#desk" data-go="desk"><b>Journalist opens a desk</b><span>On Desk, make a key and register a handle so sources can lock files for you.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#send" data-go="send"><b>Source sends a sealed drop</b><span>On Send, lock a file for that desk in your browser and post its receipt on-chain.</span><em>Open Send <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#desk" data-go="desk"><b>Journalist verifies</b><span>On Desk, unlock the file, check it matches the receipt, then mark it verified and award the bounty.</span><em>Open Desk <span aria-hidden="true">→</span></em></a></li>
-        <li><a href="#claim" data-go="claim"><b>Source claims the reward</b><span>On Claim, enter your secret from your payout account and the bounty is paid to it.</span><em>Open Claim <span aria-hidden="true">→</span></em></a></li>
+        <li><a href="#desk" data-go="desk"><b>Journalist opens a desk</b><span>Make a key. Sources lock files for you.</span></a></li>
+        <li><a href="#send" data-go="send"><b>Source sends a sealed drop</b><span>Lock a file in your browser. Post its receipt.</span></a></li>
+        <li><a href="#desk" data-go="desk"><b>Journalist verifies</b><span>Unlock it, check the receipt, rule in public.</span></a></li>
+        <li><a href="#claim" data-go="claim"><b>Source claims the reward</b><span>Reveal your secret from your payout account.</span></a></li>
       </ol>
+    </div>
+
+    <div class="block">
+      <h2>Proof it works</h2>
+      <p class="stats">4 desks &middot; 4 drops &middot; 6 GNOT paid to sources</p>
+      <article class="tag proof" aria-label="Example receipt from earlier Onyx testnet history">
+        <h3>Example receipt (testnet history)</h3>
+        <div class="row"><span class="k">drop</span><span class="v">#1 · desk lagos-labour</span></div>
+        <div class="row"><span class="k">sha256</span><span class="v">19e9ef0b…1fa5a722</span></div>
+        <div class="row"><span class="k">desk ruling</span><span class="v">verified</span></div>
+        <span class="stamp" aria-hidden="true">VERIFIED</span>
+      </article>
+      <div class="links proof-links">
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>Live realm on Onyx</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/4" rel="noopener"><span>Drop #4 receipt</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+      </div>
       <div class="demo-cta">
-        <p><b>Just looking?</b> Watch the demo video for the canonical drop #4 story, or use the earlier demo desk <code>lagos-labour</code> (testnet history) to lock a message on Send or check its real filed file on Verify. No wallet needed.</p>
         <button class="act" id="demo-send" type="button">Use the demo desk</button>
         <button class="sec" id="demo-verify" type="button">Verify the demo file</button>
-        <a class="sec" href="https://youtu.be/IZNzVF0rKts" rel="noopener">Watch demo video</a>
       </div>
     </div>
 
     <div class="block">
       <section class="limits" aria-labelledby="lim">
-        <h2 id="lim">What this does not do</h2>
+        <h2 id="lim">Honest limits</h2>
         <ul>
-          <li><b>The account that files the drop is public.</b> Anyone can see it on-chain. Use a fresh account that was never funded from an exchange or wallet in your name.</li>
-          <li><b>There is no zero-knowledge proof here.</b> This is pseudonymous, not untraceable. Your IP and device are not hidden by the chain.</li>
-          <li><b>A receipt does not prove the leak is true.</b> It proves this exact file existed, unchanged, at this block. The journalist still has to open the file to confirm it is authentic.</li>
+          <li><b>The filing account is public.</b> Use a fresh account.</li>
+          <li><b>Pseudonymous, not untraceable.</b> No zero-knowledge proof.</li>
+          <li><b>A receipt proves a file is unchanged,</b> not that a leak is true.</li>
         </ul>
       </section>
-    </div>
-
-    <div class="block">
-      <h2>See it live</h2>
-      <div class="links">
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>Live realm on Onyx testnet<small>onyx.testnets.gno.land/r/g1tgfx…/sealeddrop</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://youtu.be/IZNzVF0rKts" rel="noopener"><span>Demo video: Ada, drop #4 and bounty #4<small>1:59, voiced, real screens</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/4" rel="noopener"><span>Canonical demo drop #4 and its receipt<small>verified, bounty #4 paid</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener"><span>Earlier demo drop #1 and its receipt<small>testnet history, mock data, verified by desk lagos-labour</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how" rel="noopener"><span>Full privacy limits<small>written in the realm itself</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-      </div>
     </div>
   </div>
 </section>
@@ -241,7 +237,7 @@
 </main>
 
 <footer class="sitefoot"><div class="wrap">
-  <p class="fnote">Everything on this site runs in your browser. Nothing you type or pick is uploaded by it. Default network: Onyx testnet (onyx-1); mainnet pending screening, selectable in Settings. <a href="https://youtu.be/IZNzVF0rKts" rel="noopener">Watch the demo video</a> · <a href="/demo/demo-drop.sdrop" download>Download the earlier demo drop file</a></p>
+  <p class="fnote">Runs in your browser. Default: Onyx testnet.</p>
 </div></footer>
 
 <div class="bar"><div class="in" id="tabs" role="navigation" aria-label="Sections">

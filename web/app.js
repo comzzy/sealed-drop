@@ -54,8 +54,8 @@ function updateNetUI() {
   const banner = $('net-banner');
   if (banner) {
     banner.textContent = cfg.chain === 'gnoland-1'
-      ? (cfg.realm ? 'Network: Gno.land mainnet (gnoland-1) — check the realm path in Settings before signing.' : 'Network: Gno.land mainnet (gnoland-1) selected — mainnet realm not deployed yet, pending screening. Set the realm path in Settings after deployment.')
-      : 'Network: Onyx testnet (onyx-1) — live deployment. Mainnet is pending screening; see Settings.';
+      ? (cfg.realm ? 'Gno.land mainnet · Check realm in Settings' : 'Gno.land mainnet · Realm pending screening')
+      : 'Onyx testnet · Mainnet pending screening';
     banner.classList.toggle('mainnet', cfg.chain === 'gnoland-1');
   }
   const note = $('g-net-note');
