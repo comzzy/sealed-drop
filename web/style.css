@@ -31,7 +31,7 @@ code,.mono{font-family:var(--f-mono);font-size:.875em}
 .top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--on-ink);border-bottom:1px solid var(--ink-line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px}
 .mark{display:flex;align-items:center;gap:var(--s2);font:800 17px/1 var(--f-display);font-stretch:118%;color:var(--on-ink);text-decoration:none;min-height:48px}
-.mark svg{width:26px;height:26px;flex:none}
+.mark svg{width:32px;height:32px;flex:none}
 .top nav{display:flex;gap:var(--s1)}
 .top nav button{min-width:48px;min-height:48px;background:none;border:0;color:var(--on-ink);font:500 14px var(--f-body);padding:0 var(--s3);border-radius:8px;display:flex;align-items:center;gap:6px;cursor:pointer}
 .top nav button:active{background:var(--ink-2)}
