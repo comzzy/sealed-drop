@@ -158,6 +158,7 @@ The hash recorded on-chain is the sha256 of that whole file.
 | Realm | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
 | Gnoweb | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
 | RPC used by the site | `https://onyx.rpc.onbloc.xyz`, the RPC Adena uses |
+| GPAS package check | Passed for [`dropkit`](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) (verdict 12 Dec 2026, 03:31:32 UTC) and [`sealeddrop`](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) (verdict 12 Dec 2026, 03:32:32 UTC) |
 | Mainnet | Pending hackathon screening. Deployment will use the same key as the testnet deployment, with `dropkit` deployed before `sealeddrop`. |
 
 Deployment notes, including namespace rules, package order, screening, and cost expectations, are in [DEPLOY.md](DEPLOY.md). The site defaults to Onyx testnet; a mainnet network selector is in Settings, and the mainnet realm path must be entered there after mainnet deployment — it is not faked before then. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).

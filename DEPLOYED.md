@@ -15,6 +15,14 @@ Deployer: `g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql`
 - Demo video: https://youtu.be/IZNzVF0rKts
 - GitHub: https://github.com/comzzy/sealed-drop
 
+## GPAS package check
+
+Passed for both deployed packages, as shown by the GPAS Onyx checker on
+12 Dec 2026:
+
+- [`dropkit`](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) — passed, verdict 2026-12-12T03:31:32Z
+- [`sealeddrop`](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) — passed, verdict 2026-12-12T03:32:32Z
+
 ## Live stats (12 Dec 2026)
 
 **4 desks | 4 drops | 4 bounties | 1 GNOT escrowed | 6 GNOT paid to sources**
