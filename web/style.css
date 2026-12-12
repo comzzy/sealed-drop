@@ -222,3 +222,13 @@ ol.how{padding-left:20px;color:var(--muted)}
   .proof-links{grid-template-columns:1fr 1fr;max-width:760px}
   .links{grid-template-columns:1fr 1fr}
 }
+
+/* professional copy layout */
+.herostory{max-width:62ch;line-height:1.6}
+.hero h1{max-width:22ch}
+.proof-links,.demo-cta{max-width:760px}
+.demo-cta button{flex:1 1 220px}
+@media(min-width:900px){
+  .hero h1{max-width:22ch}
+  .limits ul{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+}
