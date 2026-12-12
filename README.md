@@ -1,105 +1,196 @@
 # Sealed Drop
 
-**Sealed Drop: anonymous whistleblower drops with on-chain bounties.**
+**Anonymous whistleblower drops with on-chain bounties, built on Gno.land.**
 
-Live helper page: https://sealed-drop.vercel.app
+Sealed Drop gives a whistleblower an encrypted drop box, a public receipt that cannot be quietly rewritten, and a way to collect a bounty from a different account than the one they submitted from.
 
-A whistleblower (the "source") encrypts a document on their phone to a journalist's key, uploads the unreadable file anywhere, and files a *drop* on-chain: the sha256 of the ciphertext, the link, and a commitment to a secret. The chain timestamps it and issues a receipt fingerprint. The journalist decrypts off-chain and publicly marks the drop **verified** or **rejected**, so every desk builds a public track record. Desks can escrow GNOT bounties; the winning source collects from a *different* account than the one they submitted from, by revealing the secret.
+| | |
+|---|---|
+| **Live site** | https://sealed-drop.vercel.app |
+| **Demo video** | https://sealed-drop.vercel.app/demo/sealed-drop-demo.mp4 |
+| **Realm (Onyx testnet)** | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
+| **Package (Onyx testnet)** | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
+| **Realm path** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
+| **Hackathon** | DoraHacks Gnome Tavern |
+| **Licence** | MIT |
 
-Built for the DoraHacks Gnome Tavern hackathon. Inspired by the problem ZeroLeaks tackled on Sui (verifiable leaks), redesigned from scratch for what Gno does well: readable realm code, Markdown `Render()` pages, and native escrow.
+> **Status:** Live on the Onyx testnet (`onyx-1`). Mainnet deployment is pending hackathon screening and will use the same deployer key as the testnet deployment. See [Deployment status](#deployment-status).
 
-## Why
+---
 
-Leaked documents get dismissed as fake, quietly altered, or ignored. Sealed Drop gives three public facts that are hard to argue with:
+## The problem
 
-1. **This exact file existed at block N.** The ciphertext hash is on-chain; anyone can re-hash the file.
-2. **The desk received it and said what it thought.** Verify/reject decisions are public and permanent.
-3. **The source can prove it was them, later, from an unlinked account**, without revealing anything up front.
+Leaked documents are easy to dismiss. A newsroom can be told the file is fake. A file can be altered after it was shared. A source can be ignored, or exposed by the act of claiming a reward.
+
+Sealed Drop does not ask anyone to trust a screenshot. It creates three public facts that are hard to argue with:
+
+1. **This exact file existed at a specific block.** The hash of the encrypted file is recorded on-chain, and anyone can re-hash the file to check it.
+2. **The journalist desk received it and ruled on it in public.** Verified and rejected decisions are permanent, so every desk builds a visible track record.
+3. **The source can prove it was them, later, from an unlinked account.** Nothing about the payout account is revealed until the source chooses to claim.
 
 ## How it works
 
-| Step | Who | Where | What |
-|---|---|---|---|
-| 1 | Desk | helper page | Generate an X25519 keypair. Private key stays on the phone. |
-| 2 | Desk | chain | `RegisterDesk(handle, pubkey, bio)` |
-| 3 | Source | helper page | Encrypt file to desk key (TweetNaCl box, fresh ephemeral key), get sha256. Generate a random secret and `commitment = sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)`. |
-| 4 | Source | anywhere | Upload the `.sdrop` file (IPFS, Arweave, any https host). |
-| 5 | Source | chain | `SubmitDrop(desk, title, contentHash, link, commitment, bountyID)` from a throwaway account. Receipt issued. |
-| 6 | Desk | helper page + chain | Download, check hash, decrypt, then `VerifyDrop(id, note)` or `RejectDrop(id, reason)`. |
-| 7 | Desk | chain | Optional: `PostBounty(title, brief, days)` with `-send` ugnot, later `AwardBounty(bountyID, dropID)`. |
-| 8 | Source | chain | `ClaimReward(bountyID, secret)` or `ProveSource(dropID, secret)` **from the payout address**. |
+The whole flow is four steps. The live site and the demo video walk through the same four steps.
 
-Because the payout address is hashed into the commitment, a front-runner who copies the secret out of a pending claim cannot redirect the reward: the hash only opens for the committed address.
+### 1. Journalist opens a desk
 
-## Code
+The journalist generates an X25519 key pair in the browser. The private key stays on their device. They register the desk on-chain with a handle, the public key, and a one-line bio, and they can post a GNOT bounty. The bounty is held by the realm, not by the journalist.
 
-```
-gno/p/dropkit/        pure package (stateless, reusable)
-  validate.gno        hex/handle/pubkey/link checks, Markdown-safe text
-  commit.gno          payout-bound commitment + reveal check
-  escrow.gno          bounty escrow state machine (open -> awarded -> paid | refunded)
-  receipt.gno         canonical receipt + sha256 fingerprint
-gno/r/sealeddrop/     the realm
-  sealeddrop.gno      desks, drops, reviews, bounties, banker payouts
-  render.gno          gnoweb pages: home, desk/<h>, drop/<id>, bounty/<id>, receipt/<fp>, how
-web/                  static helper page (no build step, no server)
-scripts/              embed-packages.py, set-namespace.sh
+### 2. Source locks and files a drop
+
+The source encrypts a file in the browser to the desk's public key, using TweetNaCl `box` with a fresh one-time key. Only the desk can open the resulting `.sdrop` file.
+
+The source also creates a secret tied to a separate payout account. The chain stores only a fingerprint of that secret and payout address, called a commitment:
+
+```text
+commitment = sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)
 ```
 
-`dropkit` never touches coins or storage; the realm calls the banker only after `dropkit` approves a state change. Anyone can import `dropkit` for their own commit-reveal bounties.
+The source uploads the encrypted file to any public host, then files the drop on-chain from a fresh account: desk, public title, file hash, link, commitment, and bounty number if there is one. The chain timestamps the drop and issues a receipt fingerprint.
 
-### Realm API
+### 3. Journalist unlocks, verifies, and awards
 
-| Function | Caller | Notes |
+The journalist downloads the encrypted file, checks its hash against the receipt, and decrypts it off-chain with the desk private key. They then mark the drop **verified** or **rejected** in public, with a note. If there is a bounty, they award it to the winning verified drop.
+
+### 4. Source claims from a different account
+
+The source switches to the payout account and reveals the secret. The realm checks the secret against the commitment and pays the escrowed bounty to that account.
+
+Because the payout address is hashed into the commitment, a front-runner who copies the secret from a pending claim cannot redirect the reward. The commitment only opens for the committed address.
+
+## Demo
+
+The demo follows one complete story:
+
+- **Tunde**, a Lagos labour reporter, opens the `lagos-labour` desk and posts a **2 GNOT** bounty.
+- **Ada**, a source with payroll proof of four months of unpaid wages, locks the file in her browser and files it from a fresh throwaway account.
+- Tunde unlocks drop **#4**, checks it, marks it verified, and awards bounty **#4**.
+- Ada reveals her secret from her payout account. Her balance, read from the chain, moves from **0.30 GNOT to 2.27 GNOT**.
+- Anyone can then check the file against the receipt without a wallet. Change one byte, and it no longer matches.
+
+Watch it here: https://sealed-drop.vercel.app/demo/sealed-drop-demo.mp4
+
+## What is private, and what is public
+
+Sealed Drop is honest about its limits. It provides integrity and accountability, not untraceability.
+
+**Private**
+
+- The contents of the file. Only the desk private key can decrypt it.
+- The source's secret, until they reveal it to claim or prove authorship.
+- The payout address, until a claim is made.
+
+**Public**
+
+- The account that files a drop. Use a fresh account that was never funded from an exchange or wallet in your name.
+- The encrypted file's hash, its link, its public title, and the time it was filed.
+- The desk's verified or rejected ruling, and the bounty award and payout.
+
+**Not provided**
+
+- Zero-knowledge anonymity. This is pseudonymous, not untraceable. IP address and device are not hidden by the chain.
+- Proof that a leak is true. A receipt proves the file is unchanged since it was filed. The journalist still has to open it and confirm it is authentic.
+- Permanent file hosting. The link host can delete the encrypted file. The hash still proves what the file was, and pinning to IPFS or Arweave improves durability.
+
+## Architecture
+
+Sealed Drop is split into three parts, so the reusable logic is separate from the stateful realm and from the browser helper.
+
+```text
+gno/
+  p/dropkit/          Pure, stateless package. No coins, no storage.
+    validate.gno      Handle, hex, public key, and link checks; Markdown-safe text
+    commit.gno        Payout-bound commitment and reveal check
+    escrow.gno        Bounty escrow state machine: open, awarded, paid, refunded
+    receipt.gno       Canonical receipt and sha256 fingerprint
+  r/sealeddrop/       The realm
+    sealeddrop.gno    Desks, drops, reviews, bounties, and banker payouts
+    render.gno        Gnoweb pages: home, desk, drop, bounty, receipt, and how-it-works
+web/                  Static helper site. No server.
+scripts/              Site build and package embedding helpers
+demo/                 Demo assets
+brand/                Logo and brand assets
+screens/              Screenshots
+```
+
+The design rule is simple: `dropkit` decides whether a state change is valid, and the realm only moves coins through the banker after `dropkit` approves it. Anyone can import `dropkit` to build their own commit-and-reveal bounty flow.
+
+### Encryption format
+
+Files are encrypted in the browser with TweetNaCl `box` (X25519 with XSalsa20-Poly1305) from a fresh ephemeral key. The `.sdrop` file format is:
+
+```text
+SDROP1 | ephemeral public key (32 bytes) | nonce (24 bytes) | ciphertext
+```
+
+The hash recorded on-chain is the sha256 of that whole file.
+
+## Realm API
+
+| Function | Caller | Purpose |
 |---|---|---|
-| `RegisterDesk(handle, pubkey, bio)` | anyone | one desk per address |
-| `RotateDeskKey(pubkey)`, `UpdateDeskBio(bio)` | desk owner | |
-| `SubmitDrop(desk, title, contentHash, link, commitment, bountyID)` | anyone | returns drop id |
-| `VerifyDrop(id, note)`, `RejectDrop(id, reason)` | desk owner | once per drop |
-| `ProveSource(id, secret)` | payout address | public credit without a bounty |
-| `PostBounty(title, brief, days)` + `-send Nugnot` | desk owner | direct user call only |
-| `AwardBounty(bountyID, dropID)` | bounty funder | drop must be verified and filed for that bounty; up to 72h after deadline |
-| `ClaimReward(bountyID, secret)` | payout address | pays the escrow |
-| `RefundBounty(bountyID)` | bounty funder | after deadline + 72h with no award |
-| `GetDeskKey(handle)`, `DropStatus(id)`, `FindByFingerprint(fp)` | read-only | `vm/qeval` |
+| `RegisterDesk(handle, pubkey, bio)` | Anyone | Open a journalist desk. One desk per address. |
+| `RotateDeskKey(pubkey)` | Desk owner | Replace the desk public key. |
+| `UpdateDeskBio(bio)` | Desk owner | Update the desk bio. |
+| `SubmitDrop(desk, title, contentHash, link, commitment, bountyID)` | Anyone | File an encrypted drop and receive a drop ID and receipt. |
+| `VerifyDrop(id, note)` | Desk owner | Mark a drop verified, once, in public. |
+| `RejectDrop(id, reason)` | Desk owner | Mark a drop rejected, once, in public. |
+| `PostBounty(title, brief, days)` | Desk owner | Escrow a GNOT bounty in the realm. |
+| `AwardBounty(bountyID, dropID)` | Bounty funder | Award a bounty to a verified drop filed for that bounty. |
+| `ClaimReward(bountyID, secret)` | Payout address | Reveal the secret and collect the escrowed bounty. |
+| `ProveSource(id, secret)` | Payout address | Prove authorship of a drop without a bounty. |
+| `RefundBounty(bountyID)` | Bounty funder | Recover an unawarded bounty after the deadline and grace window. |
+| `GetDeskKey(handle)` | Read-only | Look up a desk public key. |
+| `DropStatus(id)` | Read-only | Read the status of a drop. |
+| `FindByFingerprint(fp)` | Read-only | Find a drop by its receipt fingerprint. |
 
-## Threat model: how anonymous is it? (honest)
+## Deployment status
 
-- **Private:** file contents (only the desk key decrypts), the secret, the payout address until a claim.
-- **"Anonymous" here means pseudonymous on-chain:** nothing ties a drop to a real identity unless the source links it themselves.
-- **Public:** the submitting address, the hash, the link, the time. Gno shows every transaction signer, so **submit from a fresh account** not funded from an exchange account in your name.
-- **Not provided:** zero-knowledge anonymity. Gno has a BN254 / Groth16 toolbox, and ZK membership proofs are a natural v2 (see Roadmap), but this version is about integrity and accountability, not mixing.
-- The desk can still be wrong or dishonest; the point is that its decisions are on the record.
-- The link host can delete the file; the hash still proves what it was. Pin to IPFS/Arweave for durability.
+| Item | Detail |
+|---|---|
+| Network | Onyx testnet, chain `onyx-1` |
+| Deployer | `g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql` |
+| Package | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
+| Realm | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
+| Gnoweb | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
+| RPC used by the site | `https://onyx.rpc.onbloc.xyz`, the RPC Adena uses |
+| Mainnet | Pending hackathon screening. Deployment will use the same key as the testnet deployment, with `dropkit` deployed before `sealeddrop`. |
 
-## Run the tests
+Deployment notes, including namespace rules, package order, GPAS approval on Onyx, and cost expectations, are in [DEPLOY.md](DEPLOY.md). Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
 
-```sh
-cd gno
-gno test -v ./p/dropkit/ ./r/sealeddrop/
-```
+## Tests
 
-17 tests: validation, commitment binding (thief cannot claim with a copied secret), escrow lifecycle including the award grace window and refunds, desk ownership checks, double-review protection, banker payouts, and every Render page including Markdown injection attempts.
+The repository includes 17 tests covering:
 
-## Run locally
+- Input validation for handles, hashes, public keys, and links
+- Commitment binding, including that a thief cannot claim with a copied secret
+- The full escrow lifecycle, including the award grace window and refunds
+- Desk ownership checks and double-review protection
+- Banker payouts
+- Every Render page, including Markdown injection attempts
 
-```sh
-cd gno
-gnodev local -extra-root .
-# open http://127.0.0.1:8888/r/kane/sealeddrop
-```
+Tests live beside the code they cover, in `gno/p/dropkit/` and `gno/r/sealeddrop/`, and are run with the Gno test tooling from the `gno/` directory.
 
-## Deploy
+## Project documents
 
-See [DEPLOY.md](DEPLOY.md). Short version: packages go under your address namespace, `gno.land/p/<g1addr>/dropkit` and `gno.land/r/<g1addr>/sealeddrop`. Deploy `dropkit` first. The helper page's **Deploy** tab builds both `addpkg` transactions for Adena (extension or Adena Mobile deep link) and rewrites the paths to your address automatically. With the CLI: `scripts/set-namespace.sh g1yourAddress` then `gnokey maketx addpkg`.
+| Document | What it covers |
+|---|---|
+| [DEMO.md](DEMO.md) | The demo story and recording script |
+| [DEPLOY.md](DEPLOY.md) | Deployment routes, namespace rules, and mainnet notes |
+| [DEPLOYED.md](DEPLOYED.md) | Live Onyx deployment addresses and transaction references |
+| [DESIGN.md](DESIGN.md) | Visual design notes for the helper site |
 
-## Roadmap (post-hackathon)
+## Roadmap
 
-- ZK desk-membership proofs so sources can prove "I am a verified employee of X" without an address link (Groth16 over BN254, verifier in Gno).
-- Multi-desk drops (encrypt once per desk, one receipt).
+- Zero-knowledge desk-membership proofs, so a source can prove they belong to a group, such as verified employees, without an address link.
+- Multi-desk drops, encrypted once per desk with one receipt.
 - GRC20 bounties.
-- Reputation scores per desk computed from verify/reject history and source proofs.
+- Desk reputation scores computed from verify and reject history and source proofs.
 
-## License
+## Inspiration
 
-MIT
+Sealed Drop was built for the DoraHacks Gnome Tavern hackathon. It was inspired by the verifiable-leaks problem tackled by ZeroLeaks on Sui, and redesigned from scratch for what Gno does well: readable realm code, Markdown `Render()` pages, and native escrow.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
