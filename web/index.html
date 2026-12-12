@@ -18,7 +18,6 @@
     <button type="button" data-t="home">Home</button><button type="button" data-t="source">Send</button><button type="button" data-t="desk">Desk</button><button type="button" data-t="verify">Verify</button><button type="button" data-t="claim">Claim</button>
   </nav>
   <nav aria-label="More">
-    <button type="button" data-go="deploy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span>Deploy</span></button>
     <button type="button" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 00.3 1.800l.1.1a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/></svg></button>
   </nav>
 </div></header>
@@ -137,6 +136,33 @@
     <button class="act" id="d-dec" type="button">Decrypt</button>
     <div id="d-dec-out" role="status"></div>
   </div>
+  <div class="card">
+    <h3>Post a bounty</h3>
+    <p class="mute">Sign with the account that owns the desk. The reward is held by the realm until you award it.</p>
+    <label for="b-title">Title (public)</label><input id="b-title" maxlength="120" placeholder="Unpaid wages at a Lagos factory">
+    <label for="b-brief">Brief (public)</label><input id="b-brief" maxlength="500" placeholder="Payroll records showing withheld pay">
+    <label for="b-days">Days open (1 to 90)</label><input id="b-days" value="14" inputmode="numeric">
+    <label for="b-amt">Reward (GNOT)</label><input id="b-amt" value="1" inputmode="decimal">
+    <button class="act" id="b-post" type="button">Post bounty with Adena</button>
+    <div id="b-out" role="status"></div>
+  </div>
+  <div class="card">
+    <h3>Review a drop</h3>
+    <p class="mute">After decrypting and checking the hash, record your ruling. The note is public.</p>
+    <label for="r-drop">Drop id</label><input id="r-drop" inputmode="numeric">
+    <label for="r-note">Public note</label><input id="r-note" maxlength="280" placeholder="Authentic, story in progress">
+    <button class="act" id="r-verify" type="button">Mark verified</button>
+    <button class="sec" id="r-reject" type="button">Reject</button>
+    <div id="r-out" role="status"></div>
+  </div>
+  <div class="card">
+    <h3>Award a bounty</h3>
+    <p class="mute">The drop must be filed against the bounty and already verified. The source then claims it with their secret.</p>
+    <label for="w-bounty">Bounty id</label><input id="w-bounty" inputmode="numeric">
+    <label for="w-drop">Winning drop id</label><input id="w-drop" inputmode="numeric">
+    <button class="act" id="w-award" type="button">Award with Adena</button>
+    <div id="w-out" role="status"></div>
+  </div>
 </div></section>
 
 <!-- VERIFY -->
@@ -175,35 +201,12 @@
   </div>
 </div></section>
 
-<!-- DEPLOY -->
-<section id="deploy" class="view"><div class="wrap pad">
-  <h2 class="title">Deploy the realm</h2>
-  <div class="card">
-    <ol class="how">
-      <li>Pick the network and connect Adena. The packages deploy under <b>your</b> address namespace.</li>
-      <li>Deploy <code>dropkit</code> first. On testnet, wait until it is enabled (check GPAS).</li>
-      <li>Then deploy <code>sealeddrop</code>.</li>
-    </ol>
-    <label for="x-chain">Network</label>
-    <select id="x-chain"><option value="onyx-1">Onyx testnet (onyx-1)</option><option value="gnoland-1">Mainnet (gnoland-1)</option></select>
-    <button class="act" id="x-connect" type="button">Connect Adena</button>
-    <label for="x-addr">Deployer address</label><input id="x-addr" placeholder="g1... (filled after connect)" autocomplete="off" spellcheck="false">
-    <label for="x-rname">Realm name</label><input id="x-rname" value="sealeddrop">
-    <label for="x-pname">Package name</label><input id="x-pname" value="dropkit">
-    <button class="act" id="x-dep-p" type="button">1. Deploy dropkit</button>
-    <button class="act" id="x-dep-r" type="button">2. Deploy sealeddrop</button>
-    <div id="x-out" role="status"></div>
-    <p class="warn" style="margin-top:12px">Mainnet package paths are permanent. Deploying locks a storage deposit (about 100 ugnot per byte, so a few GNOT for both packages) on top of the gas fee.</p>
-  </div>
-</div></section>
-
 <!-- SETTINGS -->
 <section id="settings" class="view"><div class="wrap pad">
   <h2 class="title">Settings</h2>
   <div class="card">
     <h3>Realm and network</h3>
-    <label for="g-chain">Network</label>
-    <select id="g-chain"><option value="onyx-1">Onyx testnet</option><option value="gnoland-1">Mainnet</option></select>
+    <p class="mute">Network: Onyx testnet (onyx-1)</p>
     <label for="g-realm">Realm path</label><input id="g-realm" placeholder="gno.land/r/g1.../sealeddrop" autocomplete="off" spellcheck="false">
     <button class="act" id="g-save" type="button">Save</button>
     <div id="g-out" class="mute" role="status"></div>
@@ -213,7 +216,6 @@
     <h3>How encryption works</h3>
     <p class="mute">Files are encrypted with TweetNaCl <code>box</code> (X25519 + XSalsa20-Poly1305) from a fresh one-time key. Format: <code>SDROP1</code> | ephemeral public key (32 bytes) | nonce (24) | ciphertext. The hash on-chain is sha256 of that whole file. The commitment is <code>sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)</code>.</p>
   </div>
-  <div id="wallet-resp" class="card" style="display:none"><h3>Last wallet response</h3><div class="out" id="wallet-resp-out"></div></div>
 </div></section>
 
 </main>
@@ -231,7 +233,6 @@
 </div></div>
 
 <script src="vendor/nacl-fast.min.js"></script>
-<script src="pkgfiles.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

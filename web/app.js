@@ -7,31 +7,27 @@ const MAGIC = enc.encode('SDROP1');
 const NETS = {
   // The official Onyx RPC (rpc.onyx.testnets.gno.land) serves stale data; Adena uses onbloc's.
   'onyx-1': { rpc: 'https://onyx.rpc.onbloc.xyz', web: 'https://onyx.testnets.gno.land' },
-  'gnoland-1': { rpc: 'https://rpc.gno.land:443', web: 'https://gno.land' },
 };
 const DEFAULT_REALM = 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop';
-const DEV_P = 'gno.land/p/kane/dropkit';
-const DEV_R = 'gno.land/r/kane/sealeddrop';
 
 // ---------- settings
 const cfg = {
-  get chain() { return localStorage.getItem('sd.chain') || 'onyx-1'; },
+  get chain() { return 'onyx-1'; },
   get realm() { return localStorage.getItem('sd.realm') || DEFAULT_REALM; },
 };
 function loadSettings() {
   const q = new URLSearchParams(location.search);
   if (q.get('realm')) localStorage.setItem('sd.realm', q.get('realm'));
   if (q.get('chain') && NETS[q.get('chain')]) localStorage.setItem('sd.chain', q.get('chain'));
-  $('g-chain').value = cfg.chain; $('x-chain').value = cfg.chain; $('g-realm').value = cfg.realm;
+  $('g-realm').value = cfg.realm;
 }
 $('g-save').onclick = () => {
-  localStorage.setItem('sd.chain', $('g-chain').value);
   localStorage.setItem('sd.realm', $('g-realm').value.trim());
   $('g-out').textContent = 'Saved.';
 };
 
-// ---------- views (hash routing: #send, #desk, #verify, #claim, #deploy, #settings, #desk=lagos-labour)
-const VIEWS = ['home', 'source', 'desk', 'verify', 'claim', 'deploy', 'settings'];
+// ---------- views (hash routing: #send, #desk, #verify, #claim, #settings, #desk=lagos-labour)
+const VIEWS = ['home', 'source', 'desk', 'verify', 'claim', 'settings'];
 const ALIAS = { send: 'source' };
 function show(t) {
   t = ALIAS[t] || t;
@@ -177,42 +173,31 @@ $('v-go').onclick = async () => {
 };
 $('c-go').onclick = async () => out('c-out', await sha256hex('sealeddrop/v1|' + $('c-secret').value.trim() + '|' + $('c-payout').value.trim()));
 
-// ---------- wallet: Adena extension if injected, else Adena Mobile deep link
-const callbackUrl = () => location.origin + location.pathname;
-function deepLink(method, chainId, params) {
-  const payload = { version: 1, id: 'sd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), method, callback: callbackUrl(), dapp: { name: 'Sealed Drop', url: location.origin }, chainId, expiresAt: Date.now() + 60 * 60 * 1000 };
-  if (params) payload.params = params;
-  const encd = b64url(JSON.stringify(payload));
-  if (encd.length > 64 * 1024) throw new Error(`payload is ${encd.length} bytes, Adena Mobile accepts 65536`);
-  localStorage.setItem('sd.pending', JSON.stringify({ id: payload.id, method }));
-  return 'adena://request?payload=' + encodeURIComponent(encd);
-}
+// ---------- wallet: Adena (extension, or the browser inside the Adena app)
+const NO_WALLET = 'No Adena wallet found in this browser. Open this page in the Adena app\'s built-in browser, or in desktop Chrome with the Adena extension, then try again.';
 async function sendTx(outId, chainId, messages, gasWanted) {
-  const gas = gasWanted || 10000000;
+  const gas = gasWanted || 20000000;
   const fee = Math.ceil(gas / 1000) + 1000; // chain gas price is 1ugnot per 1000 gas
+  if (!window.adena) return out(outId, NO_WALLET, 'bad');
   try {
-    if (window.adena) {
-      await window.adena.AddEstablish('Sealed Drop');
-      const net = await window.adena.GetNetwork().catch(() => null);
-      if (net && net.data && net.data.chainId !== chainId) await window.adena.SwitchNetwork(chainId);
-      const res = await window.adena.DoContract({ messages, gasFee: fee, gasWanted: gas, memo: 'sealed-drop' });
-      return out(outId, esc(JSON.stringify(res, null, 1)), res.status === 'success' ? 'ok' : 'bad');
-    }
-    const url = deepLink('sign-and-broadcast', chainId, { messages, memo: 'sealed-drop', gasWanted: String(gas), gasFee: fee + 'ugnot' });
-    out(outId, `Opening Adena Mobile... If nothing happens, <a href="${url}">tap here</a>.\nThe result comes back to this page.`);
-    location.href = url;
+    await window.adena.AddEstablish('Sealed Drop');
+    const net = await window.adena.GetNetwork().catch(() => null);
+    if (net && net.data && net.data.chainId !== chainId) await window.adena.SwitchNetwork(chainId);
+    const res = await window.adena.DoContract({ messages, gasFee: fee, gasWanted: gas, memo: 'sealed-drop' });
+    const ok = res && res.status === 'success';
+    const hash = res && res.data && (res.data.hash || res.data.txHash);
+    out(outId, ok ? 'Transaction sent.' + (hash ? '\ntx: ' + esc(hash) : '') : esc((res && (res.message || res.type)) || 'Wallet returned an error') + '\n' + esc(JSON.stringify(res && res.data || {})), ok ? 'ok' : 'bad');
   } catch (e) { out(outId, esc(e.message || String(e)), 'bad'); }
 }
-function connectedAddr() { return localStorage.getItem('sd.addr') || ''; }
 async function needAddr(outId) {
-  if (window.adena) {
+  if (!window.adena) { out(outId, NO_WALLET, 'bad'); return null; }
+  try {
     await window.adena.AddEstablish('Sealed Drop');
     const a = await window.adena.GetAccount();
-    if (a && a.data && a.data.address) { localStorage.setItem('sd.addr', a.data.address); return a.data.address; }
-  }
-  const a = connectedAddr();
-  if (!a) { out(outId, 'Connect Adena first (Deploy tab, "Connect Adena").', 'bad'); return null; }
-  return a;
+    if (a && a.data && a.data.address) return a.data.address;
+    out(outId, 'Unlock Adena and pick an account, then try again.', 'bad');
+  } catch (e) { out(outId, esc(e.message || String(e)), 'bad'); }
+  return null;
 }
 function call(caller, func, args, send) { return { type: '/vm.m_call', value: { caller, send: send || '', pkg_path: cfg.realm, func, args } }; }
 function gnowebHelp(func, extra) { return `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}$help&func=${func}${extra || ''}`; }
@@ -238,55 +223,28 @@ $('d-reg-web').onclick = () => window.open(gnowebHelp('RegisterDesk', '&' + new 
 $('k-claim').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ClaimReward', [String(parseInt($('k-bounty').value, 10)), $('k-secret').value.trim()])]); };
 $('k-prove').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ProveSource', [String(parseInt($('k-drop').value, 10)), $('k-secret').value.trim()])]); };
 
-// ---------- deploy (addpkg)
-$('x-connect').onclick = async () => {
-  const chainId = $('x-chain').value; localStorage.setItem('sd.chain', chainId);
-  try {
-    if (window.adena) { const a = await needAddr('x-out'); $('x-addr').value = a; return out('x-out', 'Connected (extension): ' + a, 'ok'); }
-    location.href = deepLink('connect', chainId);
-  } catch (e) { out('x-out', esc(e.message), 'bad'); }
+// ---------- desk actions: bounty, review, award
+$('b-post').onclick = async () => {
+  const amt = parseFloat($('b-amt').value); const days = parseInt($('b-days').value, 10);
+  if (!(amt > 0)) return out('b-out', 'Enter the reward in GNOT.', 'bad');
+  if (!(days >= 1 && days <= 90)) return out('b-out', 'Days must be between 1 and 90.', 'bad');
+  if (!$('b-title').value.trim()) return out('b-out', 'Add a title.', 'bad');
+  const a = await needAddr('b-out'); if (!a) return;
+  sendTx('b-out', cfg.chain, [call(a, 'PostBounty', [$('b-title').value.trim(), $('b-brief').value.trim(), String(days)], Math.round(amt * 1e6) + 'ugnot')]);
 };
-function pkgFiles(which, addr) {
-  const p = `gno.land/p/${addr}/${$('x-pname').value.trim()}`;
-  const r = `gno.land/r/${addr}/${$('x-rname').value.trim()}`;
-  const files = window.SD_PKGS[which].map(f => ({ name: f.name, body: f.body.split(DEV_P).join(p).split(DEV_R).join(r).split('https://sealed-drop.vercel.app').join(location.origin) }));
-  return { files, path: which === 'dropkit' ? p : r, name: which === 'dropkit' ? $('x-pname').value.trim() : $('x-rname').value.trim(), realm: r };
-}
-function deploy(which) {
-  const addr = $('x-addr').value.trim();
-  if (!isAddr(addr)) return out('x-out', 'Deployer address missing. Tap Connect Adena first (or paste your g1 address).', 'bad');
-  localStorage.setItem('sd.addr', addr);
-  const chainId = $('x-chain').value;
-  const pk = pkgFiles(which, addr);
-  // The package name inside the files must match the last path element.
-  if (pk.name !== which) pk.files = pk.files.map(f => f.name.endsWith('.gno') ? { name: f.name, body: f.body.replace(new RegExp('^package ' + which + '$', 'm'), 'package ' + pk.name) } : f);
-  const msg = { type: '/vm.m_addpkg', value: { creator: addr, send: '', max_deposit: '', package: { name: pk.name, path: pk.path, files: pk.files } } };
-  if (which === 'sealeddrop') { localStorage.setItem('sd.realm', pk.realm); localStorage.setItem('sd.chain', chainId); }
-  $('x-out').dataset.path = pk.path;
-  sendTx('x-out', chainId, [msg], 40000000);
-}
-$('x-dep-p').onclick = () => deploy('dropkit');
-$('x-dep-r').onclick = () => deploy('sealeddrop');
+const reviewBtn = (func) => async () => {
+  const id = parseInt($('r-drop').value, 10); if (!(id > 0)) return out('r-out', 'Enter the drop id.', 'bad');
+  const a = await needAddr('r-out'); if (!a) return;
+  sendTx('r-out', cfg.chain, [call(a, func, [String(id), $('r-note').value.trim()])]);
+};
+$('r-verify').onclick = reviewBtn('VerifyDrop');
+$('r-reject').onclick = reviewBtn('RejectDrop');
+$('w-award').onclick = async () => {
+  const b = parseInt($('w-bounty').value, 10), d = parseInt($('w-drop').value, 10);
+  if (!(b > 0 && d > 0)) return out('w-out', 'Enter the bounty id and the drop id.', 'bad');
+  const a = await needAddr('w-out'); if (!a) return;
+  sendTx('w-out', cfg.chain, [call(a, 'AwardBounty', [String(b), String(d)])]);
+};
 
-// ---------- wallet responses (deep link callback)
-function handleResponse() {
-  const q = new URLSearchParams(location.search);
-  const r = q.get('response'); if (!r) return;
-  let resp; try { resp = JSON.parse(unb64url(r)); } catch (e) { return; }
-  q.delete('response'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-  const pending = JSON.parse(localStorage.getItem('sd.pending') || '{}');
-  $('wallet-resp').style.display = 'block'; $('wallet-resp-out').textContent = JSON.stringify(resp, null, 1);
-  if (resp.requestId !== pending.id) return;
-  if (pending.method === 'connect' && resp.status === 'success' && resp.data && resp.data.address) {
-    localStorage.setItem('sd.addr', resp.data.address); show('deploy'); $('x-addr').value = resp.data.address;
-    out('x-out', 'Connected: ' + esc(resp.data.address) + ' on ' + esc(resp.data.chainId || ''), 'ok');
-  } else if (resp.status === 'success') {
-    show('settings'); alert('Transaction sent: ' + JSON.stringify(resp.data || {}));
-  } else {
-    show('settings'); alert('Wallet: ' + ((resp.error && resp.error.message) || 'failed'));
-  }
-}
-
-loadSettings(); route(); handleResponse();
-if (connectedAddr()) $('x-addr').value = connectedAddr();
+loadSettings(); route();
 window.addEventListener('hashchange', route);
