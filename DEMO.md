@@ -1,31 +1,53 @@
-# Demo script (about 3 minutes)
+# Demo video
 
-**Sealed Drop: anonymous whistleblower drops with on-chain bounties.**
+Final approved cut: https://youtu.be/IZNzVF0rKts
+Duration: 1:59. Format: 1920×1080, captions burned in, warm Nigerian woman's
+AI voice, Ada-first story, real product screens, logo intro and outro.
 
-Scenario: **Ada** works at a Lagos garment factory that has not paid wages for four months. She has payroll screenshots proving it. **Tunde** is a labour reporter who runs the `lagos-labour` desk and has posted a bounty for evidence of unpaid wages. Ada wants the story out, wants the reward, and does not want her name anywhere.
+This supersedes the earlier roughly 3-minute recording script. Do not use the
+old script, old 5 GNOT amount, or drop #1 / bounty #1 as the headline story.
 
-Record on a phone (screen recorder), Adena Mobile installed, two Adena accounts: Tunde's, and Ada's fresh *throwaway*. A third fresh account is Ada's *payout* address.
+## Canonical story
 
-| # | Time | Screen | Say |
-|---|---|---|---|
-| 1 | 0:00 | gnoweb realm home | "Whistleblowers get ignored, or told their evidence is fake. Sealed Drop gives them an encrypted drop box with a public receipt and a bounty." |
-| 2 | 0:15 | Helper page, Desk tab: Generate keypair, Save on this phone | "Tunde, a labour reporter, creates a desk key. The private key never leaves his phone." |
-| 3 | 0:30 | Desk tab: handle `lagos-labour`, Sign with Adena, approve | "He registers the desk on Gno.land. Now anyone can encrypt to him." |
-| 4 | 0:45 | gnoweb `$help` PostBounty, send 5 GNOT, title "Proof of unpaid wages at Lagos garment factories", 14 days | "He escrows a 5 GNOT bounty in the realm. The realm holds the money, not Tunde." |
-| 5 | 1:00 | Switch Adena to Ada's throwaway. Helper page Send tab: desk `lagos-labour`, Fetch key, pick `payroll-jan-apr.pdf`, Encrypt | "Ada picks the desk and encrypts her payroll screenshots right here in the browser. What downloads is unreadable to everyone except Tunde." |
-| 6 | 1:20 | Paste payout address, Generate secret + commitment, Download backup | "She commits to a secret tied to a separate payout account. Only that account can ever collect." |
-| 7 | 1:35 | Upload `.sdrop` to an IPFS pinning app, paste link, title "Payroll records, Jan to Apr", bounty 1, Sign with Adena | "She uploads the encrypted file and files the drop from her throwaway account." |
-| 8 | 1:50 | gnoweb drop page with the receipt block | "The chain timestamps the hash. This receipt proves this exact file existed at this block. Nobody can swap it later." |
-| 9 | 2:05 | Switch to Tunde. Desk tab: Decrypt (shows the PDF), Verify tab: MATCH | "Tunde decrypts on his phone and checks the hash matches the receipt." |
-| 10 | 2:20 | `VerifyDrop` with note "Payroll matches 3 worker interviews", then `AwardBounty(1, 1)` | "He marks it verified, publicly, and awards the bounty. His track record is on the desk page for everyone to see." |
-| 11 | 2:35 | Switch to Ada's payout account. Claim tab: secret, bounty 1, Claim reward. Show balance | "Ada collects from a different account than she submitted from. Anyone who copies the secret can't steal it; the commitment only opens for her payout address." |
-| 12 | 2:50 | gnoweb `:how` page, "What is and is not private" | "Honest limits: the submitting account is public on-chain, so use a fresh one. File contents, the secret and the payout account stay private until she chooses." |
+Four months of work. No pay. Ada has the payroll file that proves it, but
+sending it the normal way could get it called fake, or traced back to her.
 
-Closing line: "Sealed Drop. Encrypted evidence, public receipts, bounties that pay the whistleblower. Live on Gno.land."
+1. **Journalist opens a desk.** Tunde, a Lagos labour reporter, makes his desk
+   key in the browser — the private key never leaves his device — registers
+   the desk, and posts a **2 GNOT** bounty. The realm holds the money, not
+   Tunde. This is bounty **#4** in the video.
+2. **Source locks and files a drop.** Ada uses a fresh account, locks the
+   payroll file in her browser so only Tunde's desk can open it, creates a
+   secret tied to a separate payout account, uploads the encrypted file, and
+   files drop **#4** on-chain. The chain timestamps it and issues a receipt.
+3. **Journalist unlocks, verifies, and awards.** Tunde unlocks the drop with
+   his desk key, checks the file against the receipt, marks it verified in
+   public, and awards bounty #4.
+4. **Source claims from a different account.** Ada switches to her payout
+   account, reveals her secret, and claims. Her on-chain balance moves from
+   **0.30 GNOT to 2.27 GNOT**. She got paid, and she was never exposed.
 
-## Pre-flight
+Anyone can then check the file against the receipt with no wallet. Change one
+byte, and it no longer matches. The desk, drop, and paid bounty are public on
+Gno.land.
 
-- Realm deployed, helper page Settings tab set to the realm path and network.
-- Tunde's account funded (bounty + fees). Ada's throwaway funded with a little GNOT for fees only, ideally from a faucet, not from an account in her name.
-- Have `payroll-jan-apr.pdf` (a mock) ready. Never use real personal data in the demo.
-- Timings are for a single take; cut waits for wallet confirmations.
+Honest limits, stated in the video: pseudonymous, not untraceable. A receipt
+proves the file is unchanged, not that the leak is true — the journalist still
+confirms authenticity.
+
+Closing line: "Sealed Drop. Bounties that pay the whistleblower, without
+asking her to risk everything to be believed."
+Live site: https://sealed-drop.vercel.app
+
+## Notes for judges and future cuts
+
+- The earlier `lagos-labour` drop #1 / bounty #1 flow is testnet history and
+  remains a working demo-desk shortcut on the site. It is not the headline
+  story.
+- Live realm stats when the video was approved, 12 Dec 2026: 4 desks,
+  4 drops, 4 bounties, 1 GNOT escrowed, 6 GNOT paid to sources.
+- Realm: https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
+- GitHub: https://github.com/comzzy/sealed-drop
+- If a future cut is made, keep the same facts: 2 GNOT, drop #4, bounty #4,
+  balance 0.30 → 2.27 GNOT, unless a new canonical mainnet demo replaces them
+  everywhere at once — site, README, DEMO.md, DEPLOYED.md, and DoraHacks.

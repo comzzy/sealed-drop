@@ -7,7 +7,7 @@ Sealed Drop gives a whistleblower an encrypted drop box, a public receipt that c
 | | |
 |---|---|
 | **Live site** | https://sealed-drop.vercel.app |
-| **Demo video** | https://sealed-drop.vercel.app/demo/sealed-drop-demo.mp4 |
+| **Demo video** | https://youtu.be/IZNzVF0rKts |
 | **Realm (Onyx testnet)** | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
 | **Package (Onyx testnet)** | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
 | **Realm path** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
@@ -62,13 +62,15 @@ Because the payout address is hashed into the commitment, a front-runner who cop
 
 The demo follows one complete story:
 
-- **Tunde**, a Lagos labour reporter, opens the `lagos-labour` desk and posts a **2 GNOT** bounty.
+- **Tunde**, a Lagos labour reporter, runs a desk and posts a **2 GNOT** bounty (bounty **#4** in the video).
 - **Ada**, a source with payroll proof of four months of unpaid wages, locks the file in her browser and files it from a fresh throwaway account.
 - Tunde unlocks drop **#4**, checks it, marks it verified, and awards bounty **#4**.
 - Ada reveals her secret from her payout account. Her balance, read from the chain, moves from **0.30 GNOT to 2.27 GNOT**.
 - Anyone can then check the file against the receipt without a wallet. Change one byte, and it no longer matches.
 
-Watch it here: https://sealed-drop.vercel.app/demo/sealed-drop-demo.mp4
+Watch it here: https://youtu.be/IZNzVF0rKts
+
+The earlier `lagos-labour` drop #1 / bounty #1 flow is testnet history and a working demo-desk shortcut on the site; the headline demo story above is drop #4 / bounty #4.
 
 ## What is private, and what is public
 
@@ -113,6 +115,8 @@ brand/                Logo and brand assets
 screens/              Screenshots
 ```
 
+> **Namespace warning:** the realm source imports `gno.land/p/kane/dropkit` as a placeholder. Before deploying, rewrite that import to the deployer-address namespace, for example `gno.land/p/<deployer-address>/dropkit`, on testnet and again on mainnet. See [DEPLOY.md](DEPLOY.md).
+
 The design rule is simple: `dropkit` decides whether a state change is valid, and the realm only moves coins through the banker after `dropkit` approves it. Anyone can import `dropkit` to build their own commit-and-reveal bounty flow.
 
 ### Encryption format
@@ -156,7 +160,7 @@ The hash recorded on-chain is the sha256 of that whole file.
 | RPC used by the site | `https://onyx.rpc.onbloc.xyz`, the RPC Adena uses |
 | Mainnet | Pending hackathon screening. Deployment will use the same key as the testnet deployment, with `dropkit` deployed before `sealeddrop`. |
 
-Deployment notes, including namespace rules, package order, GPAS approval on Onyx, and cost expectations, are in [DEPLOY.md](DEPLOY.md). Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
+Deployment notes, including namespace rules, package order, screening, and cost expectations, are in [DEPLOY.md](DEPLOY.md). The site defaults to Onyx testnet; a mainnet network selector is in Settings, and the mainnet realm path must be entered there after mainnet deployment — it is not faked before then. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
 
 ## Tests
 

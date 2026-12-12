@@ -6,24 +6,82 @@ const dec = new TextDecoder();
 const MAGIC = enc.encode('SDROP1');
 const NETS = {
   // The official Onyx RPC (rpc.onyx.testnets.gno.land) serves stale data; Adena uses onbloc's.
-  'onyx-1': { rpc: 'https://onyx.rpc.onbloc.xyz', web: 'https://onyx.testnets.gno.land' },
+  'onyx-1': {
+    label: 'Onyx testnet (onyx-1)',
+    rpc: 'https://onyx.rpc.onbloc.xyz',
+    web: 'https://onyx.testnets.gno.land',
+    defaultRealm: 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop',
+    deployed: true,
+  },
+  'gnoland-1': {
+    label: 'Gno.land mainnet (gnoland-1)',
+    rpc: 'https://rpc.gno.land',
+    web: 'https://gno.land',
+    // Mainnet realm is pending hackathon screening and is not deployed yet.
+    // Do not silently point mainnet users at the testnet realm: no default
+    // realm is faked here. Enter the mainnet realm path in Settings after
+    // deployment is live and verified.
+    defaultRealm: '',
+    deployed: false,
+  },
 };
-const DEFAULT_REALM = 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop';
+const DEFAULT_REALM = NETS['onyx-1'].defaultRealm;
 
 // ---------- settings
 const cfg = {
-  get chain() { return 'onyx-1'; },
-  get realm() { return localStorage.getItem('sd.realm') || DEFAULT_REALM; },
+  get chain() {
+    const saved = localStorage.getItem('sd.chain');
+    return NETS[saved] ? saved : 'onyx-1';
+  },
+  get realm() {
+    const saved = localStorage.getItem('sd.realm.' + cfg.chain);
+    if (saved !== null) return saved;
+    if (cfg.chain === 'onyx-1') return localStorage.getItem('sd.realm') || DEFAULT_REALM;
+    return NETS[cfg.chain].defaultRealm;
+  },
 };
+function netNote() {
+  const net = NETS[cfg.chain];
+  if (cfg.chain === 'gnoland-1' && !cfg.realm) {
+    return 'Mainnet selected, but the Sealed Drop mainnet realm is not deployed yet — it is pending hackathon screening. Enter the mainnet realm path here after deployment is live and verified. Reads and transactions will not use the testnet realm.';
+  }
+  if (cfg.chain === 'gnoland-1') {
+    return 'Mainnet selected (gnoland-1). Reads use rpc.gno.land and signing will ask Adena to switch to gnoland-1. Realm: ' + cfg.realm;
+  }
+  return 'Onyx testnet selected (onyx-1). This is the live deployment. Realm: ' + cfg.realm;
+}
+function updateNetUI() {
+  const banner = $('net-banner');
+  if (banner) {
+    banner.textContent = cfg.chain === 'gnoland-1'
+      ? (cfg.realm ? 'Network: Gno.land mainnet (gnoland-1) — check the realm path in Settings before signing.' : 'Network: Gno.land mainnet (gnoland-1) selected — mainnet realm not deployed yet, pending screening. Set the realm path in Settings after deployment.')
+      : 'Network: Onyx testnet (onyx-1) — live deployment. Mainnet is pending screening; see Settings.';
+    banner.classList.toggle('mainnet', cfg.chain === 'gnoland-1');
+  }
+  const note = $('g-net-note');
+  if (note) note.textContent = netNote();
+  const sel = $('g-chain');
+  if (sel) sel.value = cfg.chain;
+  const realmInput = $('g-realm');
+  if (realmInput) realmInput.value = cfg.realm;
+}
 function loadSettings() {
   const q = new URLSearchParams(location.search);
-  if (q.get('realm')) localStorage.setItem('sd.realm', q.get('realm'));
   if (q.get('chain') && NETS[q.get('chain')]) localStorage.setItem('sd.chain', q.get('chain'));
-  $('g-realm').value = cfg.realm;
+  if (q.get('realm')) localStorage.setItem('sd.realm.' + cfg.chain, q.get('realm'));
+  updateNetUI();
 }
+$('g-chain').onchange = () => {
+  localStorage.setItem('sd.chain', $('g-chain').value);
+  updateNetUI();
+  $('g-out').textContent = netNote();
+};
 $('g-save').onclick = () => {
-  localStorage.setItem('sd.realm', $('g-realm').value.trim());
-  $('g-out').textContent = 'Saved.';
+  localStorage.setItem('sd.chain', $('g-chain').value);
+  localStorage.setItem('sd.realm.' + cfg.chain, $('g-realm').value.trim());
+  if (cfg.chain === 'onyx-1') localStorage.setItem('sd.realm', $('g-realm').value.trim());
+  updateNetUI();
+  $('g-out').textContent = cfg.realm ? 'Saved. ' + netNote() : 'Saved network. ' + netNote();
 };
 
 // ---------- views (hash routing: #send, #desk, #verify, #claim, #settings, #desk=lagos-labour)
@@ -213,6 +271,7 @@ function friendly(r) {
 // ---------- wallet: Adena (extension, or the browser inside the Adena app)
 const NO_WALLET = 'No Adena wallet found in this browser. Open this page in the Adena app\'s built-in browser, or in desktop Chrome with the Adena extension, then try again.';
 async function sendTx(outId, chainId, messages, gasWanted) {
+  if (!cfg.realm) return out(outId, 'No realm path is set for ' + NETS[cfg.chain].label + '. ' + netNote(), 'bad');
   const gas = gasWanted || 20000000;
   const fee = Math.ceil(gas / 1000) + 1000; // chain gas price is 1ugnot per 1000 gas
   if (!window.adena) return out(outId, NO_WALLET, 'bad');
@@ -237,7 +296,7 @@ async function needAddr(outId) {
   return null;
 }
 function call(caller, func, args, send) { return { type: '/vm.m_call', value: { caller, send: send || '', pkg_path: cfg.realm, func, args } }; }
-function gnowebHelp(func, extra) { return `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}$help&func=${func}${extra || ''}`; }
+function gnowebHelp(func, extra) { if (!cfg.realm) return NETS[cfg.chain].web + '/'; return `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}$help&func=${func}${extra || ''}`; }
 
 $('s-submit-adena').onclick = async () => {
   if (!cfg.realm) return out('s-submit-out', 'Set the realm path in Settings.', 'bad');
@@ -258,8 +317,18 @@ $('d-reg-adena').onclick = async () => {
   sendTx('d-reg-out', cfg.chain, [call(a, 'RegisterDesk', [$('d-handle').value.trim(), window._deskPub, $('d-bio').value.trim()])]);
 };
 $('d-reg-web').onclick = () => window.open(gnowebHelp('RegisterDesk', '&' + new URLSearchParams({ handle: $('d-handle').value.trim(), pubkey: window._deskPub || '', bio: $('d-bio').value.trim() })), '_blank');
-$('k-claim').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ClaimReward', [String(parseInt($('k-bounty').value, 10)), $('k-secret').value.trim()])]); };
-$('k-prove').onclick = async () => { const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ProveSource', [String(parseInt($('k-drop').value, 10)), $('k-secret').value.trim()])]); };
+$('k-claim').onclick = async () => {
+  const id = parseInt($('k-bounty').value, 10);
+  if (!(id > 0)) return out('k-out', 'Enter the bounty number to claim.', 'bad');
+  if (!$('k-secret').value.trim()) return out('k-out', 'Enter your secret.', 'bad');
+  const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ClaimReward', [String(id), $('k-secret').value.trim()])]);
+};
+$('k-prove').onclick = async () => {
+  const id = parseInt($('k-drop').value, 10);
+  if (!(id > 0)) return out('k-out', 'Enter the drop number to prove.', 'bad');
+  if (!$('k-secret').value.trim()) return out('k-out', 'Enter your secret.', 'bad');
+  const a = await needAddr('k-out'); if (a) sendTx('k-out', cfg.chain, [call(a, 'ProveSource', [String(id), $('k-secret').value.trim()])]);
+};
 
 // ---------- desk actions: bounty, review, award
 $('b-post').onclick = async () => {
@@ -296,7 +365,7 @@ $('demo-send').onclick = async () => {
   $('s-desk').value = DEMO_DESK;
   if (!$('s-text').value) $('s-text').value = 'Demo message: payroll shows four months of unpaid wages.';
   await fetchKey();
-  if ($('s-pub').value) $('s-fetch-out').innerHTML = '<span class="ok">Demo desk lagos-labour loaded from chain. Press Lock (encrypt) to see your message sealed for it.</span>';
+  if ($('s-pub').value) $('s-fetch-out').innerHTML = '<span class="ok">Earlier demo desk lagos-labour loaded from Onyx testnet. Press Lock (encrypt) to see your message sealed for it.</span>';
 };
 $('demo-verify').onclick = async () => {
   go('verify');
@@ -304,7 +373,7 @@ $('demo-verify').onclick = async () => {
   try {
     const r = await fetch('/demo/demo-drop.sdrop'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const h = await sha256hex(new Uint8Array(await r.arrayBuffer()));
-    out('v-out', `Checked demo-drop.sdrop against the receipt of drop #1.\n${h}\n${h === DEMO_HASH ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === DEMO_HASH ? 'ok' : 'bad');
+    out('v-out', `Checked demo-drop.sdrop against the earlier testnet receipt of drop #1 (demo history; canonical video story is drop #4).\n${h}\n${h === DEMO_HASH ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === DEMO_HASH ? 'ok' : 'bad');
   } catch (e) { out('v-out', 'Could not load the demo file (' + esc(e.message) + ').', 'bad'); }
 };
 

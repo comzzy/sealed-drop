@@ -197,3 +197,11 @@ ol.how{padding-left:20px;color:var(--muted)}
 #try{scroll-margin-top:64px}
 .demo-cta button{margin:0}
 [hidden]{display:none!important}
+
+/* network banner + canonical demo story */
+.netbanner{padding:10px 16px;text-align:center;font:600 14px var(--f-body);background:var(--panel);color:var(--text);border-bottom:1px solid var(--line)}
+.netbanner.mainnet{background:#fff3e0;color:#5d3a00}
+.herostory{margin-top:var(--s4);max-width:52ch;font-size:1.0625rem;line-height:1.55;color:var(--on-ink)}
+.hero .herolink{margin-right:var(--s4)}
+.demo-cta a.sec{display:inline-flex;align-items:center;min-height:48px;padding:0 var(--s4);border-radius:10px;font:600 16px var(--f-body);color:var(--text);border:2px solid var(--muted);text-decoration:none}
+@media(min-width:900px){.hero .herostory{grid-column:1}}
