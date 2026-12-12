@@ -35,7 +35,7 @@ const VIEWS = ['home', 'source', 'desk', 'verify', 'claim', 'deploy', 'settings'
 const ALIAS = { send: 'source' };
 function show(t) {
   t = ALIAS[t] || t;
-  document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#tabs button, .dnav button').forEach(b => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('main section.view').forEach(s => s.classList.toggle('on', s.id === t));
   window.scrollTo(0, 0);
 }

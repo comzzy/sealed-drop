@@ -13,3 +13,4 @@ node_modules/
 demo.json
 design-system/
 *.json
+screens/*-full.png

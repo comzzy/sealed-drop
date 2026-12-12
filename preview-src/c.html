@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FEF2F2">
+<title>Sealed Drop: anonymous whistleblower drops with <span style="white-space:nowrap">on-chain</span> bounties (Design C: The Front Page)</title>
+<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>
+/*FONTS*/
+:root{--bg:#FEF2F2;--paper:#FFFDFB;--ink:#450A0A;--muted:#6B4A4A;--red:#B91C1C;--blue:#1E40AF;--rule:#FECACA;
+--h:'Libre Bodoni',Georgia,serif;--b:'Public Sans',system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--b)}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:12px 16px}.skip:focus{top:12px}
+.w{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.mast{background:var(--paper);border-bottom:4px double var(--ink)}
+.strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:10px 0;border-bottom:1px solid var(--ink);color:var(--muted)}
+.logo{font-family:var(--h);font-weight:700;font-size:clamp(2.25rem,9vw,5rem);letter-spacing:-.02em;text-align:center;padding:14px 0 6px;line-height:1.05}
+.logo a{color:var(--ink);text-decoration:none}
+.sec{display:flex;justify-content:center;flex-wrap:wrap;gap:0 8px;border-top:1px solid var(--ink);padding:0}
+.sec a{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.sec a:hover{color:var(--red)}
+.sec .h{display:none}@media(min-width:760px){.sec .h{display:inline-flex}}
+.lead{background:var(--paper);padding:clamp(28px,5vw,64px) 0}
+.lead .g{display:grid;gap:36px}
+@media(min-width:1024px){.lead .g{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0}.lead .main{padding-right:48px;border-right:1px solid var(--ink)}.lead aside{padding-left:48px}}
+.tag{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 14px}
+h1{font-family:var(--h);font-weight:700;font-size:clamp(2rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.005em;margin:0}
+h1 .name{display:block;font-style:italic;font-weight:500;color:var(--red);font-size:.5em;letter-spacing:0;margin-bottom:10px}
+.by{font-size:13.5px;color:var(--muted);margin:18px 0 0;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.sub{font-size:1.125rem;line-height:1.65;margin:20px 0 28px;max-width:56ch}
+.sub::first-letter{font-family:var(--h);font-weight:700;font-size:3.6em;float:left;line-height:.85;padding:.06em .1em 0 0;color:var(--red)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;clear:both}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;text-decoration:none;font-weight:700;letter-spacing:.03em;border:2px solid var(--ink);transition:background-color .15s,color .15s;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}.btn.p:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn.s{color:var(--ink)}.btn.s:hover{background:var(--ink);color:#fff}
+.ex{border:1px solid var(--ink);background:var(--bg);padding:20px;position:relative}
+.ex .lab{position:absolute;top:-12px;left:16px;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px}
+.ex h2{font-family:var(--h);font-size:1.25rem;margin:8px 0 12px;line-height:1.25}
+.ex dl{margin:0}.ex div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.ex dt{color:var(--muted)}.ex dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;word-break:break-all}
+.bar{display:inline-block;height:.9em;width:6em;background:var(--ink);vertical-align:-1px}
+.ruling{margin-top:14px;display:inline-block;border:3px solid #166534;color:#166534;font-weight:800;letter-spacing:.14em;padding:4px 12px;transform:rotate(-3deg);font-size:14px}
+.ex a.more{display:flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600}
+.cols{padding:clamp(28px,5vw,56px) 0}
+h2.sh{font-family:var(--h);font-weight:700;font-size:clamp(1.5rem,4vw,2rem);margin:0 0 20px;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{padding:18px 0;border-bottom:1px solid var(--rule)}
+.steps .n{font-family:var(--h);font-style:italic;color:var(--red);font-size:2.25rem;line-height:1;display:block;margin-bottom:6px}
+.steps b{font-family:var(--h);font-size:1.25rem;display:block;margin-bottom:4px}
+@media(min-width:1024px){.steps{grid-template-columns:repeat(4,1fr)}.steps li{padding:6px 24px 6px 24px;border-bottom:0;border-left:1px solid var(--ink)}.steps li:first-child{border-left:0;padding-left:0}}
+.corr{background:var(--paper);border:2px solid var(--red);padding:clamp(18px,3vw,36px)}
+.corr h2{font-family:var(--h);font-style:italic;color:var(--red);font-size:clamp(1.5rem,4vw,2rem);margin:0 0 6px}
+.corr .k{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 20px;color:var(--muted)}
+.corr ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.corr li{border-left:4px solid var(--red);padding-left:16px;max-width:60ch}
+.corr b{font-family:var(--h);font-size:1.125rem;display:block;margin-bottom:2px}
+@media(min-width:1024px){.corr ul{grid-template-columns:repeat(3,1fr);gap:32px}.corr li{max-width:none}}
+.live{display:grid;gap:0;border-top:1px solid var(--ink)}
+.live a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:68px;padding:14px 4px;border-bottom:1px solid var(--ink);color:var(--ink);text-decoration:none}
+.live a:hover{color:var(--red)}
+.live b{font-family:var(--h);font-size:1.25rem;display:block}.live small{display:block;color:var(--muted);font-size:13px;word-break:break-all}
+@media(min-width:1024px){.live{grid-template-columns:repeat(3,1fr);border-top:0}.live a{border:0;border-top:3px solid var(--ink);border-right:1px solid var(--rule);padding:18px 20px 18px 0}}
+footer{background:var(--ink);color:#FEE2E2;padding:28px 0 48px;font-size:14px}
+footer p{margin:0 0 14px;max-width:70ch}
+.alt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alt a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #FCA5A5;color:#FEE2E2;text-decoration:none}
+.alt a[aria-current]{background:#FEE2E2;color:var(--ink)}
+footer :focus-visible{outline-color:#FCA5A5}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="w">
+  <div class="strip"><span>Saturday, 12 December 2026</span><span>Gno.land · Onyx testnet · Vol. 1</span></div>
+  <div class="logo"><a href="/preview/c/">Sealed Drop</a></div>
+  <nav class="sec" aria-label="Sections"><a href="/#send">Send</a><a href="/#desk">Desk</a><a class="h" href="/#verify">Verify</a><a class="h" href="/#claim">Claim</a><a class="h" href="/#deploy">Deploy</a></nav>
+</div></header>
+<main id="main">
+  <section class="lead"><div class="w"><div class="g">
+    <div class="main">
+      <p class="tag">Exclusive · Source protection</p>
+      <h1><span class="name">Sealed Drop:</span>anonymous whistleblower drops with <span style="white-space:nowrap">on-chain</span> bounties</h1>
+      <p class="by">By the Sealed Drop desk · Filed from a throwaway account</p>
+      <p class="sub">Encrypt evidence on your phone. The chain stamps a receipt nobody can alter. A journalist opens it, says what they found, and pays the bounty.</p>
+      <div class="cta"><a class="btn p" href="/#send">Send a drop</a><a class="btn s" href="/#desk">Open a desk</a></div>
+    </div>
+    <aside><article class="ex" aria-label="Example receipt from the live Onyx realm"><span class="lab">Exhibit A</span>
+      <h2>Receipt: drop #1, desk lagos-labour</h2>
+      <dl>
+        <div><dt>file</dt><dd>payroll-jan-apr <span class="bar" role="img" aria-label="contents encrypted"></span></dd></div>
+        <div><dt>sha256</dt><dd>19e9ef0b…1fa5a722</dd></div>
+        <div><dt>filed at block</dt><dd>1,797,103</dd></div>
+        <div><dt>desk ruling</dt><dd>verified</dd></div>
+        <div><dt>submitted by</dt><dd><span class="bar" role="img" aria-label="a throwaway account"></span></dd></div>
+      </dl>
+      <span class="ruling" aria-hidden="true">VERIFIED</span>
+      <a class="more" href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener">See this receipt on Onyx →</a>
+    </article></aside>
+  </div></div></section>
+
+  <div class="w">
+    <section class="cols" aria-labelledby="h-how"><h2 class="sh" id="h-how">How a drop works</h2>
+      <ol class="steps">
+        <li><span class="n">1.</span><b>Encrypt</b>Pick the journalist's desk and your file. It is locked in your browser. Only that desk's key can open it.</li>
+        <li><span class="n">2.</span><b>File the receipt</b>Upload the locked file anywhere public. Post its hash on Gno.land from a throwaway account.</li>
+        <li><span class="n">3.</span><b>Journalist rules</b>The desk decrypts on their phone, checks the hash, then marks the drop verified or rejected, in public.</li>
+        <li><span class="n">4.</span><b>Get paid</b>If a desk offers a bounty, you collect it from a separate payout account by revealing a secret only you hold.</li>
+      </ol>
+    </section>
+    <section class="cols" aria-labelledby="h-lim" style="padding-top:0"><div class="corr"><p class="k">Corrections &amp; limits</p><h2 id="h-lim">What this does not do</h2>
+      <ul>
+        <li><b>The account that files the drop is public.</b>Anyone can see it on-chain. Use a fresh account that was never funded from an exchange or wallet in your name.</li>
+        <li><b>There is no zero-knowledge proof here.</b>This is pseudonymous, not untraceable. Your IP and device are not hidden by the chain.</li>
+        <li><b>A receipt does not prove the leak is true.</b>It proves this exact file existed, unchanged, at this block. The journalist still has to open the file to confirm it is authentic.</li>
+      </ul></div>
+    </section>
+    <section class="cols" aria-labelledby="h-live" style="padding-top:0"><h2 class="sh" id="h-live">See it live</h2>
+      <div class="live">
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span><b>Live realm on Onyx testnet</b><small>onyx.testnets.gno.land/r/g1tgfx…/sealeddrop</small></span><span aria-hidden="true">↗</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener"><span><b>Demo drop #1 and its receipt</b><small>mock data, verified by desk lagos-labour</small></span><span aria-hidden="true">↗</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how" rel="noopener"><span><b>Full privacy limits</b><small>written in the realm itself</small></span><span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="w">
+  <p>Everything on this page runs in your browser. Nothing you type or pick is uploaded by it. Testnet build: Onyx (onyx-1).</p>
+  <div class="alt" role="navigation" aria-label="Design previews"><span>Design previews:</span>
+    <a href="/">Current</a><a href="/preview/a/">A Swiss</a><a href="/preview/b/">B Terminal</a><a href="/preview/c/" aria-current="page">C Editorial</a></div>
+</div></footer>
+</body></html>

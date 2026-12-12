@@ -48,8 +48,8 @@ h2.title{font-size:clamp(1.5rem,6vw,1.9rem);margin-bottom:var(--s2)}
 .hero{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 28L28 0M-7 7L7 -7M21 35L35 21' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E")}
 .hero .wrap{padding-top:var(--s6);padding-bottom:var(--s7)}
-.hero h1{font-size:clamp(2.1rem,10.4vw,3.6rem);font-weight:800;font-stretch:120%;letter-spacing:-.02em}
-.hero h1 .name{display:block;font-size:.5em;font-weight:700;letter-spacing:0;color:var(--lift);margin-bottom:var(--s3)}
+.hero h1{font-size:clamp(2rem,6vw,3.5rem);font-weight:650;font-stretch:100%;letter-spacing:-.015em;line-height:1.12}
+.hero h1 .name{display:block;font-size:.45em;font-weight:600;letter-spacing:0;color:var(--lift);margin-bottom:var(--s3)}
 .hero p.sub{color:var(--on-ink-muted);font-size:1.0625rem;max-width:44ch;margin:var(--s4) 0 var(--s5)}
 .cta{display:flex;flex-wrap:wrap;gap:var(--s3)}
 .btn{white-space:nowrap;flex:1 1 auto;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s5);border-radius:10px;border:2px solid transparent;font:600 16px var(--f-body);cursor:pointer;text-decoration:none;transition:background-color .15s,border-color .15s,transform .1s}
@@ -124,9 +124,43 @@ ol.how{padding-left:20px;color:var(--muted)}
 .bar svg{width:22px;height:22px}
 .bar button[aria-current=page]{color:var(--on-ink);box-shadow:inset 0 3px 0 var(--lift)}
 .bar button:active{background:var(--ink-2)}
-@media (min-width:760px){.hero h1{font-size:3.6rem}.links{grid-template-columns:1fr 1fr}}
+@media (min-width:760px){.links{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .out a{display:inline-block;padding:12px 4px;min-height:44px}
 .hero h1 .nb{white-space:nowrap}
 .top :focus-visible{outline-color:var(--lift)}
+
+/* desktop header nav is hidden on mobile */
+.top .dnav{display:none}
+/* ===== desktop layout, 1024px and up ===== */
+@media (min-width:1024px){
+  body{padding-bottom:0}
+  .bar{display:none}
+  .wrap{max-width:1200px;padding:0 40px}
+  .top .wrap{min-height:64px}
+  .top .dnav{display:flex;gap:var(--s1);margin:0 auto 0 var(--s7)}
+  .top .dnav button{min-height:48px;padding:0 var(--s4);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--on-ink-muted);font:500 15px var(--f-body);cursor:pointer}
+  .top .dnav button:hover{color:var(--on-ink)}
+  .top .dnav button[aria-current=page]{color:var(--on-ink);border-bottom-color:var(--lift)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:72px;align-items:start;padding-top:var(--s8);padding-bottom:var(--s8)}
+  .hero h1,.hero p.sub,.hero .cta{grid-column:1}
+  .hero h1{font-size:clamp(2.5rem,3.6vw,3.5rem);align-self:end}
+  .hero p.sub{font-size:1.1875rem;max-width:48ch}
+  .hero .cta .btn{flex:0 0 auto}
+  .hero .tag{grid-column:2;grid-row:1 / span 3;margin-top:0;align-self:center;padding:var(--s6) var(--s6) var(--s5)}
+  .hero .tag h3{font-size:1.25rem}
+  .hero .tag .row{font-size:.9375rem}
+  .block{padding-top:var(--s8)}
+  .block h2{font-size:2rem}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6);border-left:0;margin-left:0}
+  .steps li{padding:var(--s5) 0 0;border-top:2px solid var(--ink)}
+  .steps li::before{left:0;top:-15px}
+  .limits{padding:var(--s6)}
+  .limits ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s6)}
+  .links{grid-template-columns:repeat(3,1fr)}
+  /* tool screens: two columns of cards (masonry via CSS columns) */
+  .view:not(#home) .wrap.pad{column-count:2;column-gap:var(--s6);padding-top:var(--s7)}
+  .view:not(#home) .wrap.pad>h2,.view:not(#home) .wrap.pad>.lede{column-span:all}
+  .view:not(#home) .wrap.pad>.card{break-inside:avoid;margin:0 0 var(--s5)}
+}
