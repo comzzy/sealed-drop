@@ -196,3 +196,4 @@ ol.how{padding-left:20px;color:var(--muted)}
 .demo-cta p{margin:0;flex:1 1 100%}
 #try{scroll-margin-top:64px}
 .demo-cta button{margin:0}
+[hidden]{display:none!important}

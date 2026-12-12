@@ -173,6 +173,43 @@ $('v-go').onclick = async () => {
 };
 $('c-go').onclick = async () => out('c-out', await sha256hex('sealeddrop/v1|' + $('c-secret').value.trim() + '|' + $('c-payout').value.trim()));
 
+// Turn wallet / chain errors into plain sentences.
+const REALM_MSG = {
+  'this address already owns a desk': 'This account already runs a desk. Each account can run one desk.',
+  'handle already taken': 'That desk name is taken. Pick another one.',
+  'invalid handle': 'Desk names use 3 to 24 lowercase letters, numbers, - or _, and start with a letter.',
+  'invalid pubkey': 'The desk key is not valid. Generate or load a desk key first.',
+  'unknown desk': 'No desk with that name exists. Check the spelling.',
+  'unknown drop': 'No drop with that number exists.',
+  'unknown bounty': 'No bounty with that number exists.',
+  'you do not own a desk': 'This account does not run a desk. Register a desk first, or switch to the account that owns it.',
+  'only the desk owner can review its drops': 'Only the account that runs this drop\'s desk can review it. Switch to that account in Adena.',
+  'drop already reviewed': 'This drop has already been reviewed.',
+  'bounty belongs to another desk': 'This bounty belongs to another desk.',
+  'bounty is closed': 'This bounty is closed.',
+  'bounty is not awaiting a claim': 'This bounty has nothing to claim. It has not been awarded yet, or it is already paid.',
+  'verify the drop before awarding it': 'Mark the drop verified before awarding the bounty.',
+  'drop was not filed against this bounty': 'That drop was not filed for this bounty.',
+  'secret does not open': 'That secret does not match for this account. Check the secret, and make sure Adena is on your payout account.',
+  'already proven': 'This drop has already been proven.',
+  'days must be between 1 and 90': 'Days open must be between 1 and 90.',
+  'link must be': 'The file link must start with ipfs://, ar:// or https:// and have no spaces.',
+  'contentHash must be': 'Lock (encrypt) a file first so there is a fingerprint to file.',
+  'commitment must be': 'Make your secret first (step 3).',
+  'attach the reward': 'Enter a reward amount above 0.',
+  'too long': 'One of the text fields is too long. Shorten it and try again.',
+  'insufficient': 'This account does not have enough GNOT for the fee or storage deposit. Add some GNOT and try again.',
+  'out of gas': 'The transaction ran out of gas. Try again.',
+};
+function friendly(r) {
+  const raw = typeof r === 'string' ? r : (r && (r.message || '')) + ' ' + (r && r.type || '') + ' ' + JSON.stringify((r && r.data) || {});
+  const low = raw.toLowerCase();
+  if (/reject|cancel|denied/.test(low) && !/rejectdrop/.test(low)) return 'You cancelled in Adena. Nothing was sent.';
+  if (/locked|not.?connected|unauthorized/.test(low)) return 'Unlock Adena and connect this site, then try again.';
+  for (const k in REALM_MSG) if (low.includes(k)) return 'The network did not accept this: ' + REALM_MSG[k];
+  return 'Adena could not send this transaction. Nothing was charged. Check the fields and try again.';
+}
+
 // ---------- wallet: Adena (extension, or the browser inside the Adena app)
 const NO_WALLET = 'No Adena wallet found in this browser. Open this page in the Adena app\'s built-in browser, or in desktop Chrome with the Adena extension, then try again.';
 async function sendTx(outId, chainId, messages, gasWanted) {
@@ -186,8 +223,8 @@ async function sendTx(outId, chainId, messages, gasWanted) {
     const res = await window.adena.DoContract({ messages, gasFee: fee, gasWanted: gas, memo: 'sealed-drop' });
     const ok = res && res.status === 'success';
     const hash = res && res.data && (res.data.hash || res.data.txHash);
-    out(outId, ok ? 'Transaction sent.' + (hash ? '\ntx: ' + esc(hash) : '') : esc((res && (res.message || res.type)) || 'Wallet returned an error') + '\n' + esc(JSON.stringify(res && res.data || {})), ok ? 'ok' : 'bad');
-  } catch (e) { out(outId, esc(e.message || String(e)), 'bad'); }
+    out(outId, ok ? 'Transaction sent.' + (hash ? '\ntx: ' + esc(hash) : '') : esc(friendly(res)), ok ? 'ok' : 'bad');
+  } catch (e) { out(outId, esc(friendly(e)), 'bad'); }
 }
 async function needAddr(outId) {
   if (!window.adena) { out(outId, NO_WALLET, 'bad'); return null; }
@@ -217,6 +254,7 @@ $('d-reg-adena').onclick = async () => {
   if (!cfg.realm) return out('d-reg-out', 'Set the realm path in Settings.', 'bad');
   if (!window._deskPub) return out('d-reg-out', 'Generate or load a desk key first.', 'bad');
   const a = await needAddr('d-reg-out'); if (!a) return;
+  if (await showMyDesk(a)) return;
   sendTx('d-reg-out', cfg.chain, [call(a, 'RegisterDesk', [$('d-handle').value.trim(), window._deskPub, $('d-bio').value.trim()])]);
 };
 $('d-reg-web').onclick = () => window.open(gnowebHelp('RegisterDesk', '&' + new URLSearchParams({ handle: $('d-handle').value.trim(), pubkey: window._deskPub || '', bio: $('d-bio').value.trim() })), '_blank');
@@ -269,3 +307,24 @@ $('demo-verify').onclick = async () => {
     out('v-out', `Checked demo-drop.sdrop against the receipt of drop #1.\n${h}\n${h === DEMO_HASH ? 'MATCH: this is the exact file in the receipt.' : 'NO MATCH: this is not the file that was filed.'}`, h === DEMO_HASH ? 'ok' : 'bad');
   } catch (e) { out('v-out', 'Could not load the demo file (' + esc(e.message) + ').', 'bad'); }
 };
+
+// ---------- does the connected account already run a desk?
+async function deskOf(addr) {
+  try { const m = (await qeval(`${cfg.realm}.deskOfOwner.Get("${addr.replace(/[^a-z0-9]/g, '')}")`)).match(/^\("([a-z0-9_-]+)" string\)/); return m ? m[1] : null; } catch (e) { return null; }
+}
+async function showMyDesk(addr) {
+  const h = await deskOf(addr);
+  const box = $('d-mine');
+  if (!h) { box.hidden = true; $('d-reg-form').hidden = false; return false; }
+  const url = `${NETS[cfg.chain].web}/${cfg.realm.replace(/^gno\.land\//, '')}:desk/${h}`;
+  box.innerHTML = `<div class="out ok">You already run desk <b>${esc(h)}</b>. Each account can run one desk.\n<a href="${esc(url)}" rel="noopener">Open desk ${esc(h)} <span aria-hidden="true">→</span></a></div>`;
+  box.hidden = false; $('d-reg-form').hidden = true; $('d-reg-out').innerHTML = '';
+  return true;
+}
+// When Adena is already connected, check quietly as soon as the Desk screen opens (no popup).
+async function quietDeskCheck() {
+  if (!window.adena || !cfg.realm) return;
+  try { const a = await window.adena.GetAccount(); if (a && a.status === 'success' && a.data && a.data.address) showMyDesk(a.data.address); } catch (e) { }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-t=desk],[data-go=desk]'); if (b) quietDeskCheck(); });
+if (location.hash === '#desk') quietDeskCheck();
