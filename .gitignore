@@ -2,3 +2,14 @@
 gnodev.log
 toolchain-install.log
 *.formatted
+site/
+.env
+.env.*
+.vercel/
+node_modules/
+.gnokey*
+*.key
+*.pem
+demo.json
+design-system/
+*.json

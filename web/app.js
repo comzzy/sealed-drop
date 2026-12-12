@@ -5,16 +5,18 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const MAGIC = enc.encode('SDROP1');
 const NETS = {
-  'onyx-1': { rpc: 'https://rpc.onyx.testnets.gno.land:443', web: 'https://onyx.testnets.gno.land' },
+  // The official Onyx RPC (rpc.onyx.testnets.gno.land) serves stale data; Adena uses onbloc's.
+  'onyx-1': { rpc: 'https://onyx.rpc.onbloc.xyz', web: 'https://onyx.testnets.gno.land' },
   'gnoland-1': { rpc: 'https://rpc.gno.land:443', web: 'https://gno.land' },
 };
+const DEFAULT_REALM = 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop';
 const DEV_P = 'gno.land/p/kane/dropkit';
 const DEV_R = 'gno.land/r/kane/sealeddrop';
 
 // ---------- settings
 const cfg = {
   get chain() { return localStorage.getItem('sd.chain') || 'onyx-1'; },
-  get realm() { return localStorage.getItem('sd.realm') || (window.SD_DEFAULT_REALM || ''); },
+  get realm() { return localStorage.getItem('sd.realm') || DEFAULT_REALM; },
 };
 function loadSettings() {
   const q = new URLSearchParams(location.search);
@@ -28,16 +30,26 @@ $('g-save').onclick = () => {
   $('g-out').textContent = 'Saved.';
 };
 
-// ---------- tabs (hash routing: #desk, #verify, #desk=lagos-desk)
+// ---------- views (hash routing: #send, #desk, #verify, #claim, #deploy, #settings, #desk=lagos-labour)
+const VIEWS = ['home', 'source', 'desk', 'verify', 'claim', 'deploy', 'settings'];
+const ALIAS = { send: 'source' };
 function show(t) {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === t));
+  t = ALIAS[t] || t;
+  document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('main section.view').forEach(s => s.classList.toggle('on', s.id === t));
+  window.scrollTo(0, 0);
 }
-$('tabs').onclick = (e) => { if (e.target.dataset.t) { show(e.target.dataset.t); history.replaceState(null, '', '#' + e.target.dataset.t); } };
+function go(t) { show(t); history.replaceState(null, '', '#' + t); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-t],[data-go]');
+  if (!b) return;
+  if (b.tagName === 'A') e.preventDefault();
+  go(b.dataset.t || b.dataset.go);
+});
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('desk=')) { show('source'); $('s-desk').value = decodeURIComponent(h.slice(5)); fetchKey(); return; }
-  if (['source', 'desk', 'verify', 'claim', 'deploy', 'settings'].includes(h)) show(h);
+  show(VIEWS.includes(ALIAS[h] || h) ? h : 'home');
 }
 
 // ---------- utils

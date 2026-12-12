@@ -2,176 +2,232 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1224">
 <title>Sealed Drop: anonymous whistleblower drops with on-chain bounties</title>
-<meta name="description" content="Encrypt a leak on your phone, get its hash and a payout-bound commitment, and file it on Gno.land.">
-<style>
-:root{--bg:#0f1115;--card:#171a21;--ink:#e8e6e3;--mute:#9aa0a6;--acc:#e0b84a;--ok:#5bc489;--bad:#e06c6c;--line:#262a33}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:20px 16px 8px;max-width:760px;margin:auto}h1{margin:0;font-size:24px;letter-spacing:.5px}h1 span{color:var(--acc)}
-header p{margin:4px 0 0;color:var(--mute);font-size:14px}header p.tag{color:var(--ink);font-size:16px;font-weight:600}
-nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:760px;margin:auto;border-bottom:1px solid var(--line);z-index:2}
-nav button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
-nav button.on{background:var(--acc);color:#111;border-color:var(--acc)}
-main{max-width:760px;margin:auto;padding:12px 16px 60px}section{display:none}section.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.card h3{margin:0 0 8px;font-size:16px}label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-input,textarea,select{width:100%;background:#0b0d11;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:14px ui-monospace,Menlo,monospace}
-textarea{min-height:90px}button.act{background:var(--acc);color:#111;border:0;border-radius:8px;padding:11px 14px;font-weight:600;margin:10px 8px 0 0;font-size:15px}
-button.sec{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 8px 0 0}
-.out{word-break:break-all;font:13px ui-monospace,Menlo,monospace;background:#0b0d11;border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:8px;white-space:pre-wrap}
-.warn{color:var(--acc);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}small,.mute{color:var(--mute);font-size:13px}
-a{color:var(--acc)}ol{padding-left:20px}
-</style>
+<meta name="description" content="Encrypt evidence on your phone, file a tamper-proof receipt on Gno.land, and let journalists verify it and pay bounties.">
+<link rel="preload" href="/fonts/Archivo-0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%272%27 y=%276%27 width=%2728%27 height=%2720%27 rx=%273%27 fill=%27%230D1224%27/%3E%3Cpath d=%27M2 9l14 10L30 9%27 fill=%27none%27 stroke=%27%23AFC0FF%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-  <h1>Sealed <span>Drop</span></h1>
-  <p class="tag">Anonymous whistleblower drops with on-chain bounties</p>
-  <p>Everything on this page runs in your browser. Nothing you type or pick is uploaded by this page. The account you submit from is public on-chain, so use a fresh one.</p>
-</header>
-<nav id="tabs">
-  <button data-t="source" class="on">Send a drop</button>
-  <button data-t="desk">Desk</button>
-  <button data-t="verify">Verify</button>
-  <button data-t="claim">Claim</button>
-  <button data-t="deploy">Deploy</button>
-  <button data-t="settings">Settings</button>
-</nav>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#home" data-go="home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#AFC0FF"/><path d="M2 9l14 10L30 9" fill="none" stroke="#0D1224" stroke-width="2.500" stroke-linejoin="round"/><rect x="11" y="20" width="10" height="3.500" fill="#0D1224"/></svg><span>Sealed Drop</span></a>
+  <nav aria-label="More">
+    <button type="button" data-go="deploy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span>Deploy</span></button>
+    <button type="button" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 00.3 1.800l.1.1a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/></svg></button>
+  </nav>
+</div></header>
+
+<main id="main">
+
+<!-- HOME -->
+<section id="home" class="view on">
+  <div class="hero"><div class="wrap">
+    <h1><span class="name">Sealed Drop:</span>anonymous whistleblower drops with <span class="nb">on-chain</span> bounties</h1>
+    <p class="sub">Encrypt evidence on your phone. The chain stamps a receipt nobody can alter. A journalist opens it, says what they found, and pays the bounty.</p>
+    <div class="cta">
+      <button class="btn primary" type="button" data-go="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Send a drop</button>
+      <button class="btn ghost" type="button" data-go="desk">Open a desk</button>
+    </div>
+    <article class="tag" aria-label="Example receipt from the live Onyx realm">
+      <h3>Receipt: drop #1, desk lagos-labour</h3>
+      <div class="row"><span class="k">file</span><span class="v">payroll-jan-apr <span class="redact" role="img" aria-label="contents encrypted"></span></span></div>
+      <div class="row"><span class="k">sha256</span><span class="v">19e9ef0b…1fa5a722</span></div>
+      <div class="row"><span class="k">filed at block</span><span class="v">1,797,103</span></div>
+      <div class="row"><span class="k">desk ruling</span><span class="v">verified</span></div>
+      <div class="row"><span class="k">submitted by</span><span class="v"><span class="redact w3" role="img" aria-label="a throwaway account"></span></span></div>
+      <span class="stamp" aria-hidden="true">VERIFIED</span>
+      <a class="more" href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener">See this receipt on Onyx</a>
+    </article>
+  </div></div>
+
+  <div class="wrap">
+    <div class="block">
+      <h2>How a drop works</h2>
+      <ol class="steps">
+        <li><b>Encrypt</b><span>Pick the journalist's desk and your file. It is locked in your browser. Only that desk's key can open it.</span></li>
+        <li><b>File the receipt</b><span>Upload the locked file anywhere public. Post its hash on Gno.land from a throwaway account.</span></li>
+        <li><b>Journalist rules</b><span>The desk decrypts on their phone, checks the hash, then marks the drop verified or rejected, in public.</span></li>
+        <li><b>Get paid</b><span>If a desk offers a bounty, you collect it from a separate payout account by revealing a secret only you hold.</span></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <section class="limits" aria-labelledby="lim">
+        <h2 id="lim">What this does not do</h2>
+        <ul>
+          <li><b>The account that files the drop is public.</b> Anyone can see it on-chain. Use a fresh account that was never funded from an exchange or wallet in your name.</li>
+          <li><b>There is no zero-knowledge proof here.</b> This is pseudonymous, not untraceable. Your IP and device are not hidden by the chain.</li>
+          <li><b>A receipt does not prove the leak is true.</b> It proves this exact file existed, unchanged, at this block. The journalist still has to open the file to confirm it is authentic.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="block">
+      <h2>See it live</h2>
+      <div class="links">
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>Live realm on Onyx testnet<small>onyx.testnets.gno.land/r/g1tgfx…/sealeddrop</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener"><span>Demo drop #1 and its receipt<small>mock data, verified by desk lagos-labour</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how" rel="noopener"><span>Full privacy limits<small>written in the realm itself</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+    <p class="foot">Everything on this page runs in your browser. Nothing you type or pick is uploaded by it. Testnet build: Onyx (onyx-1).</p>
+  </div>
+</section>
 
 <!-- SOURCE -->
-<section id="source" class="on">
+<section id="source" class="view"><div class="wrap pad">
+  <h2 class="title">Send a drop</h2>
+  <p class="lede">Four steps. Your file is encrypted here; only the desk can read it.</p>
   <div class="card">
     <h3>1. Pick the desk</h3>
-    <label>Desk handle</label><input id="s-desk" placeholder="lagos-desk" autocomplete="off">
-    <button class="sec" id="s-fetch">Fetch key from chain</button>
-    <label>Desk public key (base64)</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off">
-    <div id="s-fetch-out" class="mute"></div>
+    <label for="s-desk">Desk handle</label><input id="s-desk" placeholder="lagos-labour" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button class="sec" id="s-fetch" type="button">Fetch key from chain</button>
+    <label for="s-pub">Desk public key (base64)</label><input id="s-pub" placeholder="44 characters ending in =" autocomplete="off" spellcheck="false">
+    <div id="s-fetch-out" class="mute" role="status"></div>
   </div>
   <div class="card">
     <h3>2. Encrypt</h3>
-    <label>File</label><input type="file" id="s-file">
-    <label>or type a message</label><textarea id="s-text" placeholder="Only the desk can read this."></textarea>
-    <button class="act" id="s-enc">Encrypt</button>
-    <div id="s-enc-out"></div>
+    <label for="s-file">File</label><input type="file" id="s-file">
+    <label for="s-text">Or type a message</label><textarea id="s-text" placeholder="Only the desk can read this."></textarea>
+    <button class="act" id="s-enc" type="button">Encrypt</button>
+    <div id="s-enc-out" role="status"></div>
   </div>
   <div class="card">
     <h3>3. Secret and payout address</h3>
-    <p class="mute">Use a payout address that is <b>not</b> the account you submit from. Only that address can ever claim a reward or prove you sent this.</p>
-    <label>Payout address (g1...)</label><input id="s-payout" placeholder="g1..." autocomplete="off">
-    <button class="act" id="s-commit">Generate secret + commitment</button>
-    <div id="s-commit-out"></div>
+    <p class="mute">Use a payout address that is <b>not</b> the account you submit from. Only that address can ever collect a reward or prove you sent this.</p>
+    <label for="s-payout">Payout address (g1...)</label><input id="s-payout" placeholder="g1..." autocomplete="off" spellcheck="false">
+    <button class="act" id="s-commit" type="button">Generate secret + commitment</button>
+    <div id="s-commit-out" role="status"></div>
   </div>
   <div class="card">
     <h3>4. Upload the encrypted file, then file the drop</h3>
-    <p class="mute">Upload the downloaded <code>.sdrop</code> file anywhere public (IPFS pinning service, Arweave, any https file host). It is unreadable without the desk key.</p>
-    <label>Link to the encrypted file</label><input id="s-link" placeholder="ipfs://... or https://..." autocomplete="off">
-    <label>Public title (no secrets here)</label><input id="s-title" maxlength="120" placeholder="Port invoices 2025">
-    <label>Bounty id (0 if none)</label><input id="s-bounty" value="0" inputmode="numeric">
-    <button class="act" id="s-submit-adena">Sign with Adena</button>
-    <button class="sec" id="s-submit-web">Open in gnoweb</button>
-    <div id="s-submit-out"></div>
+    <p class="mute">Upload the downloaded <code>.sdrop</code> file anywhere public (IPFS pinning service, Arweave, any https host). It is unreadable without the desk key.</p>
+    <label for="s-link">Link to the encrypted file</label><input id="s-link" placeholder="ipfs://... or https://..." autocomplete="off" spellcheck="false">
+    <label for="s-title">Public title (no secrets here)</label><input id="s-title" maxlength="120" placeholder="Payroll records, Jan to Apr">
+    <label for="s-bounty">Bounty id (0 if none)</label><input id="s-bounty" value="0" inputmode="numeric">
+    <button class="act" id="s-submit-adena" type="button">Sign with Adena</button>
+    <button class="sec" id="s-submit-web" type="button">Open in gnoweb</button>
+    <div id="s-submit-out" role="status"></div>
   </div>
-</section>
+</div></section>
 
 <!-- DESK -->
-<section id="desk">
+<section id="desk" class="view"><div class="wrap pad">
+  <h2 class="title">Journalist desk</h2>
+  <p class="lede">Make a key, register your desk, then decrypt what sources send you.</p>
   <div class="card">
     <h3>Create a desk key</h3>
     <p class="mute">The private key never leaves this phone unless you export it. Lose it and you cannot read drops sent to you.</p>
-    <button class="act" id="d-gen">Generate keypair</button>
-    <button class="sec" id="d-load">Load saved key</button>
-    <div id="d-gen-out"></div>
+    <button class="act" id="d-gen" type="button">Generate keypair</button>
+    <button class="sec" id="d-load" type="button">Load saved key</button>
+    <div id="d-gen-out" role="status"></div>
   </div>
   <div class="card">
     <h3>Register on-chain</h3>
-    <label>Handle</label><input id="d-handle" placeholder="lagos-desk" autocomplete="off">
-    <label>One-line bio</label><input id="d-bio" maxlength="280" placeholder="Investigations desk">
-    <button class="act" id="d-reg-adena">Sign with Adena</button>
-    <button class="sec" id="d-reg-web">Open in gnoweb</button>
-    <div id="d-reg-out"></div>
+    <label for="d-handle">Handle</label><input id="d-handle" placeholder="lagos-labour" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="d-bio">One-line bio</label><input id="d-bio" maxlength="280" placeholder="Labour desk covering wages in Lagos">
+    <button class="act" id="d-reg-adena" type="button">Sign with Adena</button>
+    <button class="sec" id="d-reg-web" type="button">Open in gnoweb</button>
+    <div id="d-reg-out" role="status"></div>
   </div>
   <div class="card">
     <h3>Decrypt a drop</h3>
-    <label>Encrypted .sdrop file</label><input type="file" id="d-file">
-    <label>Desk secret key (base64)</label><input id="d-sk" type="password" autocomplete="off">
-    <button class="act" id="d-dec">Decrypt</button>
-    <div id="d-dec-out"></div>
+    <label for="d-file">Encrypted .sdrop file</label><input type="file" id="d-file">
+    <label for="d-sk">Desk secret key (base64)</label><input id="d-sk" type="password" autocomplete="off">
+    <button class="act" id="d-dec" type="button">Decrypt</button>
+    <div id="d-dec-out" role="status"></div>
   </div>
-</section>
+</div></section>
 
 <!-- VERIFY -->
-<section id="verify">
+<section id="verify" class="view"><div class="wrap pad">
+  <h2 class="title">Verify</h2>
+  <p class="lede">Hash a file and compare it with a receipt. Matching proves the file is unchanged since it was filed.</p>
   <div class="card">
     <h3>Check a file against a receipt</h3>
-    <label>File (the encrypted .sdrop)</label><input type="file" id="v-file">
-    <label>Expected sha256 (from the drop page, optional)</label><input id="v-expect" autocomplete="off">
-    <button class="act" id="v-go">Hash it</button>
-    <div id="v-out"></div>
+    <label for="v-file">File (the encrypted .sdrop)</label><input type="file" id="v-file">
+    <label for="v-expect">Expected sha256 (from the drop page, optional)</label><input id="v-expect" autocomplete="off" spellcheck="false">
+    <button class="act" id="v-go" type="button">Hash it</button>
+    <div id="v-out" role="status"></div>
   </div>
   <div class="card">
     <h3>Check a commitment</h3>
-    <label>Secret</label><input id="c-secret" autocomplete="off">
-    <label>Payout address</label><input id="c-payout" autocomplete="off">
-    <button class="act" id="c-go">Compute</button>
-    <div id="c-out"></div>
+    <label for="c-secret">Secret</label><input id="c-secret" autocomplete="off" spellcheck="false">
+    <label for="c-payout">Payout address</label><input id="c-payout" autocomplete="off" spellcheck="false">
+    <button class="act" id="c-go" type="button">Compute</button>
+    <div id="c-out" role="status"></div>
   </div>
-</section>
+</div></section>
 
 <!-- CLAIM -->
-<section id="claim">
+<section id="claim" class="view"><div class="wrap pad">
+  <h2 class="title">Claim</h2>
+  <p class="lede">Collect a bounty or prove you were the source. Switch Adena to your payout account first.</p>
   <div class="card">
-    <h3>Collect a bounty or prove you were the source</h3>
-    <p class="mute">Switch Adena to your <b>payout</b> account first. Revealing the secret is final.</p>
-    <label>Secret</label><input id="k-secret" type="password" autocomplete="off">
-    <label>Bounty id (to collect)</label><input id="k-bounty" inputmode="numeric">
-    <button class="act" id="k-claim">Claim reward</button>
-    <label>Drop id (to prove authorship, no bounty)</label><input id="k-drop" inputmode="numeric">
-    <button class="sec" id="k-prove">Prove source</button>
-    <div id="k-out"></div>
+    <h3>Reveal your secret</h3>
+    <p class="warn">Revealing the secret is final.</p>
+    <label for="k-secret">Secret</label><input id="k-secret" type="password" autocomplete="off">
+    <label for="k-bounty">Bounty id (to collect)</label><input id="k-bounty" inputmode="numeric">
+    <button class="act" id="k-claim" type="button">Claim reward</button>
+    <label for="k-drop">Drop id (to prove authorship, no bounty)</label><input id="k-drop" inputmode="numeric">
+    <button class="sec" id="k-prove" type="button">Prove source</button>
+    <div id="k-out" role="status"></div>
   </div>
-</section>
+</div></section>
 
 <!-- DEPLOY -->
-<section id="deploy">
+<section id="deploy" class="view"><div class="wrap pad">
+  <h2 class="title">Deploy the realm</h2>
   <div class="card">
-    <h3>Deploy the realm from this phone</h3>
-    <ol class="mute">
+    <ol class="how">
       <li>Pick the network and connect Adena. The packages deploy under <b>your</b> address namespace.</li>
       <li>Deploy <code>dropkit</code> first. On testnet, wait until it is enabled (check GPAS).</li>
       <li>Then deploy <code>sealeddrop</code>.</li>
     </ol>
-    <label>Network</label>
+    <label for="x-chain">Network</label>
     <select id="x-chain"><option value="onyx-1">Onyx testnet (onyx-1)</option><option value="gnoland-1">Mainnet (gnoland-1)</option></select>
-    <button class="act" id="x-connect">Connect Adena</button>
-    <label>Deployer address</label><input id="x-addr" placeholder="g1... (filled after connect)" autocomplete="off">
-    <label>Realm name</label><input id="x-rname" value="sealeddrop">
-    <label>Package name</label><input id="x-pname" value="dropkit">
-    <button class="act" id="x-dep-p">1. Deploy dropkit</button>
-    <button class="act" id="x-dep-r">2. Deploy sealeddrop</button>
-    <div id="x-out"></div>
-    <p class="warn">Mainnet package paths are permanent. Deploying locks a storage deposit (about 100 ugnot per byte, so a few GNOT for both packages) on top of the gas fee.</p>
+    <button class="act" id="x-connect" type="button">Connect Adena</button>
+    <label for="x-addr">Deployer address</label><input id="x-addr" placeholder="g1... (filled after connect)" autocomplete="off" spellcheck="false">
+    <label for="x-rname">Realm name</label><input id="x-rname" value="sealeddrop">
+    <label for="x-pname">Package name</label><input id="x-pname" value="dropkit">
+    <button class="act" id="x-dep-p" type="button">1. Deploy dropkit</button>
+    <button class="act" id="x-dep-r" type="button">2. Deploy sealeddrop</button>
+    <div id="x-out" role="status"></div>
+    <p class="warn" style="margin-top:12px">Mainnet package paths are permanent. Deploying locks a storage deposit (about 100 ugnot per byte, so a few GNOT for both packages) on top of the gas fee.</p>
   </div>
-</section>
+</div></section>
 
 <!-- SETTINGS -->
-<section id="settings">
+<section id="settings" class="view"><div class="wrap pad">
+  <h2 class="title">Settings</h2>
   <div class="card">
     <h3>Realm and network</h3>
-    <label>Network</label>
+    <label for="g-chain">Network</label>
     <select id="g-chain"><option value="onyx-1">Onyx testnet</option><option value="gnoland-1">Mainnet</option></select>
-    <label>Realm path</label><input id="g-realm" placeholder="gno.land/r/g1.../sealeddrop" autocomplete="off">
-    <button class="act" id="g-save">Save</button>
-    <div id="g-out" class="mute"></div>
+    <label for="g-realm">Realm path</label><input id="g-realm" placeholder="gno.land/r/g1.../sealeddrop" autocomplete="off" spellcheck="false">
+    <button class="act" id="g-save" type="button">Save</button>
+    <div id="g-out" class="mute" role="status"></div>
+    <p class="mute" style="margin-top:12px">Reads use <code>onyx.rpc.onbloc.xyz</code>, the RPC Adena uses. The official Onyx RPC can serve stale data.</p>
   </div>
   <div class="card">
     <h3>How encryption works</h3>
     <p class="mute">Files are encrypted with TweetNaCl <code>box</code> (X25519 + XSalsa20-Poly1305) from a fresh one-time key. Format: <code>SDROP1</code> | ephemeral public key (32 bytes) | nonce (24) | ciphertext. The hash on-chain is sha256 of that whole file. The commitment is <code>sha256("sealeddrop/v1|" + secret + "|" + payoutAddress)</code>.</p>
   </div>
   <div id="wallet-resp" class="card" style="display:none"><h3>Last wallet response</h3><div class="out" id="wallet-resp-out"></div></div>
-</section>
+</div></section>
+
 </main>
+
+<div class="bar"><div class="in" id="tabs" role="navigation" aria-label="Sections">
+  <button type="button" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button>
+  <button type="button" data-t="source"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Send</span></button>
+  <button type="button" data-t="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h4"/></svg><span>Desk</span></button>
+  <button type="button" data-t="verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Verify</span></button>
+  <button type="button" data-t="claim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .8-3 2s1.300 1.800 3 2 3 .8 3 2-1.300 2-3 2c-1.400 0-2.500-.5-3-1.500"/></svg><span>Claim</span></button>
+</div></div>
 
 <script src="vendor/nacl-fast.min.js"></script>
 <script src="pkgfiles.js"></script>
