@@ -23,7 +23,6 @@
 </div></header>
 
 <main id="main">
-<div id="net-banner" class="netbanner" role="status"></div>
 
 <!-- HOME -->
 <section id="home" class="view on">
@@ -49,10 +48,10 @@
 
     <div class="block">
       <h2>Live deployment</h2>
-      <p class="stats">Gno.land mainnet &middot; 5 desks &middot; 5 drops &middot; 5 bounties &middot; 7 GNOT paid to sources</p>
-      <p class="mute">The realm, drops, rulings, and bounty payments are public on Gno.land. The example below is a verifiable testnet receipt.</p>
-      <article class="tag proof" aria-label="Example receipt from the Onyx testnet deployment">
-        <h3>Example receipt — Onyx testnet</h3>
+      <p class="stats">Gno.land mainnet &middot; 1 desk &middot; 1 drop &middot; 1 bounty &middot; 1 GNOT paid to sources</p>
+      <p class="mute">The realm, drops, rulings, and bounty payments are public on Gno.land. The example below is a verifiable on-chain receipt.</p>
+      <article class="tag proof" aria-label="Example receipt from the Gno.land mainnet deployment">
+        <h3>Example receipt — Gno.land mainnet</h3>
         <div class="row"><span class="k">Drop</span><span class="v">#1 · Desk: lagos-labour</span></div>
         <div class="row"><span class="k">SHA-256</span><span class="v">19e9ef0b…1fa5a722</span></div>
         <div class="row"><span class="k">Ruling</span><span class="v">Verified</span></div>
@@ -60,7 +59,7 @@
       </article>
       <div class="links proof-links">
         <a href="https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop" rel="noopener"><span>View realm on Gno.land mainnet</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a href="https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/4" rel="noopener"><span>View drop #4 receipt (Onyx testnet)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a href="https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1" rel="noopener"><span>View drop #1 receipt</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
       <div class="demo-cta">
         <button class="act" id="demo-send" type="button">Load example desk</button>
@@ -207,8 +206,8 @@
     </ul>
   </div>
   <div class="card guide">
-    <h3>Example receipt — Onyx testnet</h3>
-    <p class="mute">Use this verifiable testnet example to test the file-hash check. From Home, choose <b>Verify example file</b> to load the example file and compare it with the receipt below.</p>
+    <h3>Example receipt — Gno.land mainnet</h3>
+    <p class="mute">Use this verifiable mainnet example to test the file-hash check. From Home, choose <b>Verify example file</b> to load the example file and compare it with the receipt below.</p>
     <dl class="guide-rows">
       <div><dt>Drop</dt><dd>#1 · Desk: lagos-labour</dd></div>
       <div><dt>SHA-256</dt><dd class="mono">19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722</dd></div>
@@ -255,16 +254,11 @@
   <h2 class="title">Settings</h2>
   <div class="card">
     <h3>Network and realm</h3>
-    <label for="g-chain">Network</label>
-    <select id="g-chain">
-      <option value="gnoland-1">Gno.land mainnet (gnoland-1) — live deployment</option>
-      <option value="onyx-1">Onyx testnet (onyx-1)</option>
-    </select>
-    <p class="mute" id="g-net-note" role="status"></p>
+    <p class="mute">Network: Gno.land mainnet (gnoland-1)</p>
     <label for="g-realm">Realm path</label><input id="g-realm" placeholder="gno.land/r/g1.../sealeddrop" autocomplete="off" spellcheck="false">
     <button class="act" id="g-save" type="button">Save settings</button>
     <div id="g-out" class="mute" role="status"></div>
-    <p class="mute" style="margin-top:12px">The default network is Gno.land mainnet. Onyx testnet is available for testing. Changing the network or realm path changes where data is read from and where transactions are submitted. Confirm the network shown at the top of the page before signing.</p>
+    <p class="mute" style="margin-top:12px">Changing the realm path changes where data is read from and where transactions are submitted.</p>
   </div>
   <div class="card">
     <h3>Encryption and commitment format</h3>
@@ -275,9 +269,8 @@
     <dl class="guide-rows">
       <div><dt>Live network</dt><dd>Gno.land mainnet (gnoland-1)</dd></div>
       <div><dt>Live realm</dt><dd class="mono">gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop</dd></div>
-      <div><dt>Testnet</dt><dd>Onyx testnet (onyx-1), same realm path.</dd></div>
-    </dl>
-    <p class="mute">The realm path is the same on mainnet and Onyx testnet. Each network keeps its own saved realm path.</p>
+          </dl>
+    
   </div>
   <div class="card guide">
     <h3>Key and secret storage</h3>
