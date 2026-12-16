@@ -62,6 +62,10 @@ See [DEPLOYED.md](DEPLOYED.md) for live stats and transaction identifiers.
 Address namespaces need no registration; only the owner of the address can
 deploy under it. Named namespaces are not needed for this hackathon.
 
+## Mainnet submission (16 Dec 2026)
+
+`dropkit` and `sealeddrop` were submitted to mainnet from the testnet deployer key and are awaiting GPAS approval. Transactions and status links are in [DEPLOYED.md](DEPLOYED.md). The checklist below is kept for reference.
+
 ## Mainnet deployment checklist
 
 Network values: chain ID `gnoland-1`, RPC `https://rpc.gno.land/`,

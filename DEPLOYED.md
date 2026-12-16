@@ -1,4 +1,4 @@
-# Live deployment (Onyx testnet, chain onyx-1)
+# Deployments: Onyx testnet (live) and Gno.land mainnet (submitted, awaiting GPAS approval)
 
 Last checked: 12 Dec 2026.
 
@@ -59,9 +59,26 @@ The site's home page reads these figures live from the realm.
 | #4 | 2 GNOT, paid to the source payout account; demo balance 0.30 → 2.27 GNOT |
 | #5 | 1 GNOT, paid — end-to-end recheck |
 
+## Mainnet deployment (gnoland-1)
+
+Submitted: 16 Dec 2026, from the same deployer key as Onyx. Status at last check: **submitted, awaiting GPAS approval** (both packages `inert`).
+
+- Package: `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`
+  (tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`, block 2325247)
+  GPAS: https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit
+- Realm: `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop`
+  (tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`, block 2325272)
+  GPAS: https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
+- Gnoweb (works once GPAS enables the realm): https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
+- RPC: `https://rpc.gno.land`
+- Source: same as Onyx on `main`, with the placeholder import `gno.land/p/kane/dropkit` rewritten to `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`.
+- Cost so far: 0.10 GNOT in gas (0.03 + 0.07). The storage deposit is charged when GPAS enables each package: about 2.3 GNOT for `dropkit` on Onyx; caps set to 6 GNOT (`dropkit`) and 10 GNOT (`sealeddrop`).
+- Check status: `gnokey query vm/qpkgmeta_json -data <path> -remote https://rpc.gno.land:443` (`live` once enabled).
+
 ## Mainnet status
 
-Not deployed yet. Sealed Drop was submitted on DoraHacks on 12 Dec 2026 for
+Packages submitted to mainnet on 16 Dec 2026, awaiting GPAS approval (see
+"Mainnet deployment" above). Sealed Drop was submitted on DoraHacks on 12 Dec 2026 for
 screening. If it passes, mainnet GNOT is sent to the testnet deployer address
 above, and mainnet deployment uses the same key. See [DEPLOY.md](DEPLOY.md)
 for the sequence, dates, and checklist. The site defaults to Onyx testnet

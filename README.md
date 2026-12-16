@@ -8,13 +8,14 @@ Sealed Drop gives a whistleblower an encrypted drop box, a public receipt that c
 |---|---|
 | **Live site** | https://sealed-drop.vercel.app |
 | **Demo video** | https://youtu.be/IZNzVF0rKts |
-| **Realm (Onyx testnet)** | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
+| **Realm (mainnet, submitted)** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` — submitted, awaiting GPAS approval ([status](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop)) |
+| **Realm (Onyx testnet, live)** | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
 | **Package (Onyx testnet)** | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
 | **Realm path** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
 | **Hackathon** | DoraHacks Gnome Tavern |
 | **Licence** | MIT |
 
-> **Status:** Live on the Onyx testnet (`onyx-1`). Mainnet deployment is pending hackathon screening and will use the same deployer key as the testnet deployment. See [Deployment status](#deployment-status).
+> **Status:** Live on the Onyx testnet (`onyx-1`). On Gno.land mainnet (`gnoland-1`), `dropkit` and `sealeddrop` were submitted on 16 Dec 2026 from the same deployer key and are awaiting GPAS approval. Mainnet uses an inert submission policy, so the packages stay inactive until GPAS enables them. See [Deployment status](#deployment-status).
 
 ---
 
@@ -159,9 +160,9 @@ The hash recorded on-chain is the sha256 of that whole file.
 | Gnoweb | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
 | RPC used by the site | `https://onyx.rpc.onbloc.xyz`, the RPC Adena uses |
 | GPAS package check | Passed for [`dropkit`](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) (verdict 12 Dec 2026, 03:31:32 UTC) and [`sealeddrop`](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) (verdict 12 Dec 2026, 03:32:32 UTC) |
-| Mainnet | Pending hackathon screening. Deployment will use the same key as the testnet deployment, with `dropkit` deployed before `sealeddrop`. |
+| Mainnet | Submitted 16 Dec 2026, awaiting GPAS approval. `dropkit` tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`; `sealeddrop` tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`. Status: [`dropkit`](https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit), [`sealeddrop`](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop). |
 
-Deployment notes, including namespace rules, package order, screening, and cost expectations, are in [DEPLOY.md](DEPLOY.md). The site defaults to Onyx testnet; Settings lists Gno.land mainnet as "coming soon" and it cannot be selected until the mainnet realm is live (set `deployed: true` for `gnoland-1` in `web/app.js`, then enter the mainnet realm path) — it is not faked before then. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
+Deployment notes, including namespace rules, package order, screening, and cost expectations, are in [DEPLOY.md](DEPLOY.md). The site defaults to Onyx testnet; Settings lists Gno.land mainnet as "coming soon" and it cannot be selected while the mainnet realm is awaiting approval. The switch to a mainnet default is prepared on the `mainnet-default` branch and is applied only after the realm is live. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
 
 ## Tests
 
