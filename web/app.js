@@ -5,90 +5,31 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const MAGIC = enc.encode('SDROP1');
 const NETS = {
-  // The official Onyx RPC (rpc.onyx.testnets.gno.land) serves stale data; Adena uses onbloc's.
-  'onyx-1': {
-    label: 'Onyx testnet (onyx-1)',
-    name: 'Onyx testnet',
-    rpc: 'https://onyx.rpc.onbloc.xyz',
-    web: 'https://onyx.testnets.gno.land',
-    defaultRealm: 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop',
-    deployed: true,
-  },
   'gnoland-1': {
     label: 'Gno.land mainnet (gnoland-1)',
     name: 'Gno.land mainnet',
     rpc: 'https://rpc.gno.land',
     web: 'https://gno.land',
-    // Mainnet realm submitted 16 Dec 2026 (same path as on Onyx).
     defaultRealm: 'gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop',
-    deployed: true,
   },
 };
-const DEFAULT_CHAIN = 'gnoland-1'; // mainnet is the live deployment; Onyx stays selectable as the testnet
+const DEFAULT_CHAIN = 'gnoland-1';
 const DEFAULT_REALM = NETS[DEFAULT_CHAIN].defaultRealm;
 
 // ---------- settings
 const cfg = {
-  get chain() {
-    const saved = localStorage.getItem('sd.chain');
-    // Only networks with a live, verified realm can be selected (see NETS[...].deployed).
-    return NETS[saved] && NETS[saved].deployed ? saved : DEFAULT_CHAIN;
-  },
-  get realm() {
-    const saved = localStorage.getItem('sd.realm.' + cfg.chain);
-    if (saved) return saved;
-    if (cfg.chain === 'onyx-1') return localStorage.getItem('sd.realm') || NETS['onyx-1'].defaultRealm;
-    return NETS[cfg.chain].defaultRealm;
-  },
+  chain: DEFAULT_CHAIN,
+  get realm() { return localStorage.getItem('sd.realm') || DEFAULT_REALM; },
 };
-function netNote() {
-  const net = NETS[cfg.chain];
-  if (cfg.chain === 'gnoland-1' && !cfg.realm) {
-    return 'Gno.land mainnet is selected. The Sealed Drop mainnet realm has not been deployed; deployment is pending hackathon screening. Enter the verified mainnet realm path after deployment. The testnet realm will not be used for mainnet reads or transactions.';
-  }
-  if (cfg.chain === 'gnoland-1') {
-    return 'Gno.land mainnet is selected (gnoland-1). This is the live deployment. Data is read through rpc.gno.land. Adena will be asked to switch to gnoland-1 before signing. Realm: ' + cfg.realm;
-  }
-  return 'Onyx testnet is selected (onyx-1). This is the test network. Realm: ' + cfg.realm;
-}
-function updateNetUI() {
-  const banner = $('net-banner');
-  if (banner) {
-    banner.textContent = cfg.chain === 'gnoland-1' ? 'Gno.land mainnet' : 'Onyx testnet';
-    banner.classList.toggle('mainnet', cfg.chain === 'gnoland-1');
-  }
-  const note = $('g-net-note');
-  if (note) note.textContent = netNote();
-  const sel = $('g-chain');
-  if (sel) {
-    // A network whose realm is not deployed is listed as coming soon and cannot be chosen.
-    for (const o of sel.options) {
-      const n = NETS[o.value];
-      if (n && !n.deployed) { o.disabled = true; o.textContent = n.label + ' — coming soon'; }
-    }
-    sel.value = cfg.chain;
-  }
-  const realmInput = $('g-realm');
-  if (realmInput) realmInput.value = cfg.realm;
-}
 function loadSettings() {
   const q = new URLSearchParams(location.search);
-  if (q.get('chain') && NETS[q.get('chain')] && NETS[q.get('chain')].deployed) localStorage.setItem('sd.chain', q.get('chain'));
-  if (q.get('realm')) localStorage.setItem('sd.realm.' + cfg.chain, q.get('realm'));
-  updateNetUI();
+  if (q.get('realm')) localStorage.setItem('sd.realm', q.get('realm'));
+  $('g-realm').value = cfg.realm;
 }
-$('g-chain').onchange = () => {
-  if (!(NETS[$('g-chain').value] || {}).deployed) { updateNetUI(); return; }
-  localStorage.setItem('sd.chain', $('g-chain').value);
-  updateNetUI();
-  $('g-out').textContent = netNote();
-};
 $('g-save').onclick = () => {
-  localStorage.setItem('sd.chain', $('g-chain').value);
-  localStorage.setItem('sd.realm.' + cfg.chain, $('g-realm').value.trim());
-  if (cfg.chain === 'onyx-1') localStorage.setItem('sd.realm', $('g-realm').value.trim());
-  updateNetUI();
-  $('g-out').textContent = 'Settings saved. ' + netNote();
+  localStorage.setItem('sd.realm', $('g-realm').value.trim() || DEFAULT_REALM);
+  loadSettings();
+  $('g-out').textContent = 'Settings saved. Realm: ' + cfg.realm;
 };
 
 // ---------- views (hash routing: #send, #desk, #verify, #claim, #settings, #desk=lagos-labour)
@@ -285,7 +226,7 @@ function friendly(r) {
 // ---------- wallet: Adena (extension, or the browser inside the Adena app)
 const NO_WALLET = 'Adena wallet was not detected in this browser. Open this page in the Adena app browser or in a desktop browser with the Adena extension installed.';
 async function sendTx(outId, chainId, messages, gasWanted) {
-  if (!cfg.realm) return out(outId, 'No realm path is set for ' + NETS[cfg.chain].label + '. ' + netNote(), 'bad');
+  if (!cfg.realm) return out(outId, 'No realm path is set for ' + NETS[cfg.chain].label + '', 'bad');
   const gas = gasWanted || 20000000;
   const fee = Math.ceil(gas / 1000) + 1000; // chain gas price is 1ugnot per 1000 gas
   if (!window.adena) return out(outId, NO_WALLET, 'bad');
@@ -373,21 +314,22 @@ loadSettings(); route();
   try {
     const md = await qrender(cfg.realm, '');
     const m = md.match(/\*\*(\d+)\*\* desks \| \*\*(\d+)\*\* drops \| \*\*(\d+)\*\* bounties \|.*?\*\*([\d.]+) GNOT\*\* paid to sources/);
-    if (m) el.innerHTML = `${NETS[cfg.chain].name} &middot; ${m[1]} desks &middot; ${m[2]} drops &middot; ${m[3]} bounties &middot; ${m[4]} GNOT paid to sources`;
-  } catch (e) { console.warn('stats', e); }
+    const pl = (n, w) => `${n} ${w}${n === '1' ? '' : 's'}`;
+    if (m) el.innerHTML = `Gno.land mainnet &middot; ${pl(m[1], 'desk')} &middot; ${pl(m[2], 'drop')} &middot; ${pl(m[3], 'bounty')} &middot; ${m[4]} GNOT paid to sources`;
+  } catch (e) { /* keep the static figures */ }
 })();
 window.addEventListener('hashchange', route);
 
 // ---------- first-visit shortcuts (walkthrough on Home)
 const DEMO_DESK = 'lagos-labour';
-const DEMO_HASH = '19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722'; // drop #1 receipt on Onyx
+const DEMO_HASH = '19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722'; // drop #1 receipt on mainnet
 $('to-try').onclick = (e) => { e.preventDefault(); $('try').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 $('demo-send').onclick = async () => {
   go('source');
   $('s-desk').value = DEMO_DESK;
   if (!$('s-text').value) $('s-text').value = 'Example message for testing encryption.';
   await fetchKey();
-  if ($('s-pub').value) $('s-fetch-out').innerHTML = `<span class="ok">Example desk loaded from ${NETS[cfg.chain].name}. Continue to step 2 to encrypt a file or message for this desk.</span>`;
+  if ($('s-pub').value) $('s-fetch-out').innerHTML = `<span class="ok">Example desk loaded from Gno.land mainnet. Continue to step 2 to encrypt a file or message for this desk.</span>`;
 };
 $('demo-verify').onclick = async () => {
   go('verify');
@@ -395,7 +337,7 @@ $('demo-verify').onclick = async () => {
   try {
     const r = await fetch('/demo/demo-drop.sdrop'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const h = await sha256hex(new Uint8Array(await r.arrayBuffer()));
-    out('v-out', `Example file checked against the receipt for drop #1 (Onyx testnet).\nSHA-256 hash:\n${h}\n${h === DEMO_HASH ? 'Verified: this file matches the receipt.' : 'Not verified: this file does not match the receipt.'}`, h === DEMO_HASH ? 'ok' : 'bad');
+    out('v-out', `Example file checked against the mainnet receipt for drop #1.\nSHA-256 hash:\n${h}\n${h === DEMO_HASH ? 'Verified: this file matches the receipt.' : 'Not verified: this file does not match the receipt.'}`, h === DEMO_HASH ? 'ok' : 'bad');
   } catch (e) { out('v-out', 'The example file could not be loaded (' + esc(e.message) + ').', 'bad'); }
 };
 

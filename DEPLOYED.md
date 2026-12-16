@@ -1,85 +1,51 @@
-# Deployments: Onyx testnet (live) and Gno.land mainnet (submitted, awaiting GPAS approval)
+# Live deployment (Gno.land mainnet, chain gnoland-1)
 
-Last checked: 12 Dec 2026.
+Last checked: 16 Dec 2026.
 
 Deployer: `g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql`
 
 - Package: `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`
-  (tx `rxbn1s2kWTKK9rLMjApz+tQrp7lAqtPozjFOy0dJ/Wo=`)
+  (tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`, block 2325247)
 - Realm: `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop`
-  (tx `wjiznbSdeWU3ylhmpJqLguoLZb9iR/1KmtHXbxsJI7c=`)
-- Gnoweb: https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
-- Package page: https://onyx.testnets.gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit
-- RPC that works for Onyx (the one Adena uses): `https://onyx.rpc.onbloc.xyz`
+  (tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`, block 2325272)
+- Gnoweb: https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
+- Package page: https://gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit
+- RPC: `https://rpc.gno.land`
 - Live site: https://sealed-drop.vercel.app
 - Demo video: https://youtu.be/IZNzVF0rKts
 - GitHub: https://github.com/comzzy/sealed-drop
 
 ## GPAS package check
 
-Passed for both deployed packages, as shown by the GPAS Onyx checker on
-12 Dec 2026:
+Both packages passed and are live, as shown by the GPAS mainnet checker:
 
-- [`dropkit`](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) — passed, verdict 2026-12-12T03:31:32Z
-- [`sealeddrop`](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) — passed, verdict 2026-12-12T03:32:32Z
+- [`dropkit`](https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) — passed, verdict 2026-12-16T11:56:43Z
+- [`sealeddrop`](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) — passed, verdict 2026-12-16T12:56:52Z
 
-## Live stats (12 Dec 2026, after the end-to-end recheck)
+## Demo objects on mainnet
 
-**5 desks | 5 drops | 5 bounties | 1 GNOT escrowed | 7 GNOT paid to sources**
-
-The site's home page reads these figures live from the realm.
-
-### Desks
-
-| Desk | State |
-|---|---|
-| `lagos-labour` | Earlier demo desk; drop #1 verified, bounty #1 paid, bounty #2 open |
-| `tunde-labour` | Canonical demo desk in the video; drop #4 verified, bounty #4 paid |
-| `qa-desk-1212` | QA desk; one verified drop, one rejected drop |
-| `lagos-wages` | Empty desk, no drops yet |
-| `e2e-check-1212` | End-to-end recheck desk (throwaway); drop #5 verified, bounty #5 paid |
-
-### Drops
-
-| Drop | Desk | State |
+| Object | State | Page |
 |---|---|---|
-| #1 Payroll records, Jan to Apr (demo) | `lagos-labour` | Verified — earlier demo history |
-| #2 QA: payroll records Jan-Apr | `qa-desk-1212` | Verified — QA |
-| #3 QA: second drop (rejection test) | `qa-desk-1212` | Rejected — public reason on-chain |
-| #4 Payroll records, Jan to Apr | `tunde-labour` | Verified — canonical demo climax |
-| #5 E2E check drop | `e2e-check-1212` | Verified — end-to-end recheck |
+| Desk `lagos-labour` | 1 drop, 1 verified | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:desk/lagos-labour |
+| Drop #1 "Payroll records, Jan to Apr (demo)" | Verified; source proven by the payout account | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1 |
+| Bounty #1 "Proof of unpaid wages at Lagos garment factories" | 1 GNOT, paid, winning drop #1 | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:bounty/1 |
+| How it works | | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how |
 
-### Bounties
+Drop #1 receipt: content sha256 `19e9ef0bb718d0b4a04ffbbf0bc2348060b4dfc2d4389c3e05f841311fa5a722`, file https://sealed-drop.vercel.app/demo/demo-drop.sdrop. The site's "Verify example file" button checks this file against this receipt.
 
-| Bounty | State |
+### Transactions (16 Dec 2026)
+
+| Step | Transaction |
 |---|---|
-| #1 | 2 GNOT, paid |
-| #2 | 1 GNOT, open until 2027-01-11 — accounts for the 1 GNOT escrowed stat |
-| #3 | 2 GNOT, paid — QA |
-| #4 | 2 GNOT, paid to the source payout account; demo balance 0.30 → 2.27 GNOT |
-| #5 | 1 GNOT, paid — end-to-end recheck |
+| Fund throwaway source account (1.5 GNOT) | `pNuowNN0uTT8c1BFKZlgNw3b/mL3NgtmABOcrYhdaQM=` |
+| Fund payout account (0.2 GNOT) | `64ZRH67NcEsZ7KqHIPTpOJnpDci5ebsBglHj2548erc=` |
+| RegisterDesk `lagos-labour` | `d/HHLe2eX5NrwgPRhe2VOIzjbig5LFjU/meqQ/dMIoU=` |
+| PostBounty #1 (1 GNOT) | `t0KMsE1L6MPqNCemZWlOkmoRKqctORueNmjSsalnw4Q=` |
+| SubmitDrop #1 (throwaway source account) | `Cgc3XpJ5e0XiPxOIbA37Kl1Y2JsDSfRPsY0/+3obUmY=` |
+| VerifyDrop #1 | `OjlvWujqpsJW5u4OVfGQkyL79VpMiVM5wzbQWEr1vW0=` |
+| AwardBounty #1 → drop #1 | `49SOx4FzlSGtcPRzPwGXu7M0XBBiOrQtnhYmmkzjdr4=` |
+| ClaimReward #1 (payout account) | `gJbcei72bwGyqakZALsnqWyiorSiI6DiLwM7hLnc1YM=` |
 
-## Mainnet deployment (gnoland-1)
+## Live stats (16 Dec 2026)
 
-Submitted: 16 Dec 2026, from the same deployer key as Onyx. Status at last check: **submitted, awaiting GPAS approval** (both packages `inert`).
-
-- Package: `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`
-  (tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`, block 2325247)
-  GPAS: https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit
-- Realm: `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop`
-  (tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`, block 2325272)
-  GPAS: https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
-- Gnoweb (works once GPAS enables the realm): https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop
-- RPC: `https://rpc.gno.land`
-- Source: same as Onyx on `main`, with the placeholder import `gno.land/p/kane/dropkit` rewritten to `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`.
-- Cost so far: 0.10 GNOT in gas (0.03 + 0.07). The storage deposit is charged when GPAS enables each package: about 2.3 GNOT for `dropkit` on Onyx; caps set to 6 GNOT (`dropkit`) and 10 GNOT (`sealeddrop`).
-- Check status: `gnokey query vm/qpkgmeta_json -data <path> -remote https://rpc.gno.land:443` (`live` once enabled).
-
-## Mainnet status
-
-Packages submitted to mainnet on 16 Dec 2026, awaiting GPAS approval (see
-"Mainnet deployment" above). Sealed Drop was submitted on DoraHacks on 12 Dec 2026 for
-screening. If it passes, mainnet GNOT is sent to the testnet deployer address
-above, and mainnet deployment uses the same key. See [DEPLOY.md](DEPLOY.md)
-for the sequence, dates, and checklist. The site defaults to Onyx testnet
-until the mainnet realm is live and verified.
+**1 desk | 1 drop | 1 bounty | 0 GNOT escrowed | 1 GNOT paid to sources**

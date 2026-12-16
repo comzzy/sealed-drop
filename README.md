@@ -8,14 +8,13 @@ Sealed Drop gives a whistleblower an encrypted drop box, a public receipt that c
 |---|---|
 | **Live site** | https://sealed-drop.vercel.app |
 | **Demo video** | https://youtu.be/IZNzVF0rKts |
-| **Realm (mainnet, submitted)** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` — submitted, awaiting GPAS approval ([status](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop)) |
-| **Realm (Onyx testnet, live)** | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
-| **Package (Onyx testnet)** | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
+| **Realm (Gno.land mainnet)** | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
+| **Package (Gno.land mainnet)** | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
 | **Realm path** | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
 | **Hackathon** | DoraHacks Gnome Tavern |
 | **Licence** | MIT |
 
-> **Status:** Live on the Onyx testnet (`onyx-1`). On Gno.land mainnet (`gnoland-1`), `dropkit` and `sealeddrop` were submitted on 16 Dec 2026 from the same deployer key and are awaiting GPAS approval. Mainnet uses an inert submission policy, so the packages stay inactive until GPAS enables them. See [Deployment status](#deployment-status).
+> **Status:** Live on Gno.land mainnet (`gnoland-1`). See [Deployment status](#deployment-status).
 
 ---
 
@@ -61,17 +60,22 @@ Because the payout address is hashed into the commitment, a front-runner who cop
 
 ## Demo
 
-The demo follows one complete story:
+The live demo on mainnet is desk `lagos-labour`, which ran the full flow end to end:
 
-- **Tunde**, a Lagos labour reporter, runs a desk and posts a **2 GNOT** bounty (bounty **#4** in the video).
-- **Ada**, a source with payroll proof of four months of unpaid wages, locks the file in her browser and files it from a fresh throwaway account.
-- Tunde unlocks drop **#4**, checks it, marks it verified, and awards bounty **#4**.
-- Ada reveals her secret from her payout account. Her balance, read from the chain, moves from **0.30 GNOT to 2.27 GNOT**.
-- Anyone can then check the file against the receipt without a wallet. Change one byte, and it no longer matches.
+- The desk `lagos-labour` was registered and posted bounty **#1** (1 GNOT), "Proof of unpaid wages at Lagos garment factories".
+- A source locked a mock payroll file in the browser and filed it from a fresh throwaway account as drop **#1**, "Payroll records, Jan to Apr (demo)".
+- The desk checked drop #1 and marked it **verified**, then awarded bounty #1 to it.
+- The source revealed the secret from a separate payout account and claimed the bounty. Bounty #1 is **paid**, and the source is proven.
+- Anyone can check the file against the receipt without a wallet. On the site, **Verify example file** does this for drop #1. Change one byte, and it no longer matches.
 
-Watch it here: https://youtu.be/IZNzVF0rKts
+| Object | Page |
+|---|---|
+| Desk `lagos-labour` | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:desk/lagos-labour |
+| Drop #1 (verified) | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:drop/1 |
+| Bounty #1 (paid) | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:bounty/1 |
+| How it works | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop:how |
 
-The earlier `lagos-labour` drop #1 / bounty #1 flow is testnet history and a working demo-desk shortcut on the site; the headline demo story above is drop #4 / bounty #4.
+Watch the demo video: https://youtu.be/IZNzVF0rKts
 
 ## What is private, and what is public
 
@@ -116,7 +120,7 @@ brand/                Logo and brand assets
 screens/              Screenshots
 ```
 
-> **Namespace warning:** the realm source imports `gno.land/p/kane/dropkit` as a placeholder. Before deploying, rewrite that import to the deployer-address namespace, for example `gno.land/p/<deployer-address>/dropkit`, on testnet and again on mainnet. See [DEPLOY.md](DEPLOY.md).
+> **Namespace warning:** the realm source imports `gno.land/p/kane/dropkit` as a placeholder. Before deploying, rewrite that import to the deployer-address namespace, for example `gno.land/p/<deployer-address>/dropkit`, including on mainnet. See [DEPLOY.md](DEPLOY.md).
 
 The design rule is simple: `dropkit` decides whether a state change is valid, and the realm only moves coins through the banker after `dropkit` approves it. Anyone can import `dropkit` to build their own commit-and-reveal bounty flow.
 
@@ -153,37 +157,23 @@ The hash recorded on-chain is the sha256 of that whole file.
 
 | Item | Detail |
 |---|---|
-| Network | Onyx testnet, chain `onyx-1` |
+| Network | Gno.land mainnet, chain `gnoland-1` |
 | Deployer | `g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql` |
-| Package | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` |
-| Realm | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` |
-| Gnoweb | https://onyx.testnets.gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
-| RPC used by the site | `https://onyx.rpc.onbloc.xyz`, the RPC Adena uses |
-| GPAS package check | Passed for [`dropkit`](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) (verdict 12 Dec 2026, 03:31:32 UTC) and [`sealeddrop`](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) (verdict 12 Dec 2026, 03:32:32 UTC) |
-| Mainnet | Submitted 16 Dec 2026, awaiting GPAS approval. `dropkit` tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`; `sealeddrop` tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`. Status: [`dropkit`](https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit), [`sealeddrop`](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop). |
+| Package | `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit` (tx `ajEySBiUZKxLl9E1qDS1vcPglxY2vbTVKbwZJa6wORk=`) |
+| Realm | `gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop` (tx `jkT18OpQREzFaZPxLAH4vDTsRmZm1q3ettKXzGAZWjo=`) |
+| Gnoweb | https://gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop |
+| RPC used by the site | `https://rpc.gno.land` |
+| GPAS package check | Passed for [`dropkit`](https://gpas.gno.land/?path=gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit) (verdict 16 Dec 2026, 11:56:43 UTC) and [`sealeddrop`](https://gpas.gno.land/?path=gno.land/r/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/sealeddrop) (verdict 16 Dec 2026, 12:56:52 UTC) |
 
-Deployment notes, including namespace rules, package order, screening, and cost expectations, are in [DEPLOY.md](DEPLOY.md). The site defaults to Onyx testnet; Settings lists Gno.land mainnet as "coming soon" and it cannot be selected while the mainnet realm is awaiting approval. The switch to a mainnet default is prepared on the `mainnet-default` branch and is applied only after the realm is live. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
-
-## Tests
-
-The repository includes 17 tests covering:
-
-- Input validation for handles, hashes, public keys, and links
-- Commitment binding, including that a thief cannot claim with a copied secret
-- The full escrow lifecycle, including the award grace window and refunds
-- Desk ownership checks and double-review protection
-- Banker payouts
-- Every Render page, including Markdown injection attempts
-
-Tests live beside the code they cover, in `gno/p/dropkit/` and `gno/r/sealeddrop/`, and are run with the Gno test tooling from the `gno/` directory.
+Deployment notes, including namespace rules and package order, are in [DEPLOY.md](DEPLOY.md). The site uses Gno.land mainnet only. Live deployment details are recorded in [DEPLOYED.md](DEPLOYED.md).
 
 ## Project documents
 
 | Document | What it covers |
 |---|---|
 | [DEMO.md](DEMO.md) | The demo story and recording script |
-| [DEPLOY.md](DEPLOY.md) | Deployment routes, namespace rules, and mainnet notes |
-| [DEPLOYED.md](DEPLOYED.md) | Live Onyx deployment addresses and transaction references |
+| [DEPLOY.md](DEPLOY.md) | Mainnet deployment notes and namespace rules |
+| [DEPLOYED.md](DEPLOYED.md) | Live mainnet deployment addresses and transaction references |
 | [DESIGN.md](DESIGN.md) | Visual design notes for the helper site |
 
 ## Roadmap
