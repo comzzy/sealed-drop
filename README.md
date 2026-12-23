@@ -1,6 +1,6 @@
 # Sealed Drop
 
-**Anonymous whistleblower drops with on-chain bounties, built on Gno.land.**
+**Encrypted whistleblower drops with on-chain receipts and bounties, built on Gno.land.**
 
 Sealed Drop gives a whistleblower an encrypted drop box, a public receipt that cannot be quietly rewritten, and a way to collect a bounty from a different account than the one they submitted from.
 
@@ -120,7 +120,7 @@ brand/                Logo and brand assets
 screens/              Screenshots
 ```
 
-> **Namespace warning:** the realm source imports `gno.land/p/kane/dropkit` as a placeholder. Before deploying, rewrite that import to the deployer-address namespace, for example `gno.land/p/<deployer-address>/dropkit`, including on mainnet. See [DEPLOY.md](DEPLOY.md).
+> **Deployment note:** the local source in `gno/r/sealeddrop/` uses `gno.land/p/kane/dropkit` for local tests; the live mainnet realm imports `gno.land/p/g1tgfxpelrduhmtnlsv8lv9wlxxw5jqcq8v925ql/dropkit`. If you deploy your own copy, rewrite that import to your deployer-address namespace as described in [DEPLOY.md](DEPLOY.md).
 
 The design rule is simple: `dropkit` decides whether a state change is valid, and the realm only moves coins through the banker after `dropkit` approves it. Anyone can import `dropkit` to build their own commit-and-reveal bounty flow.
 
